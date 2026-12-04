@@ -1,0 +1,110 @@
+:root {
+  color-scheme: dark;
+  --desktop-background: #1b1b30;
+  --panel-background: rgb(24 28 39 / 88%);
+  --panel-border: rgb(255 255 255 / 17%);
+  --panel-text: #f8f5f5;
+}
+
+#desktop {
+  background: var(--desktop-background) url("assets/alpengluehen.webp") center / cover no-repeat;
+}
+
+.desktop-panel {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: clamp(0.75rem, 3vh, 1.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  inline-size: min(46rem, calc(100% - 1.5rem));
+  margin-inline: auto;
+  padding: 0.25rem clamp(0.35rem, 2vw, 0.85rem);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: var(--panel-background);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 0.4rem 1.75rem rgb(0 0 0 / 32%), inset 0 1px rgb(255 255 255 / 6%);
+  color: var(--panel-text);
+}
+
+.desktop-actions {
+  display: flex;
+  gap: clamp(0rem, 1vw, 0.5rem);
+}
+
+.desktop-action {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(1.85rem, 11vw, 2.5rem);
+  block-size: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.desktop-icon {
+  display: block;
+  position: relative;
+}
+
+.icon-start {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+.icon-start::before,
+.icon-start::after {
+  position: absolute;
+  box-sizing: border-box;
+  inset-block-start: 0.04rem;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.13rem;
+  box-shadow: 0 0.62rem 0 -1px var(--panel-background), 0 0.62rem 0 currentColor;
+  content: "";
+}
+
+.icon-start::before {
+  inset-inline-start: 0;
+}
+
+.icon-start::after {
+  inset-inline-end: 0;
+}
+
+.icon-files {
+  inline-size: 1.3rem;
+  block-size: 0.92rem;
+  margin-block-start: 0.15rem;
+  border: 1px solid currentColor;
+  border-radius: 0.2rem;
+}
+
+.icon-files::before {
+  position: absolute;
+  inset-block-start: -0.23rem;
+  inset-inline-start: 0.08rem;
+  inline-size: 0.5rem;
+  block-size: 0.23rem;
+  border: 1px solid currentColor;
+  border-block-end: 0;
+  border-radius: 0.13rem 0.13rem 0 0;
+  content: "";
+}
+
+.icon-settings {
+  font: 1.47rem / 1 system-ui, sans-serif;
+}
+
+.desktop-clock {
+  padding-inline: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
