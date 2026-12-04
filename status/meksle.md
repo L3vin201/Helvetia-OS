@@ -17,7 +17,9 @@ Fenster-System. Das Aussehen (Design, theme.css, Bilder, App-Oberflächen) gehö
 - System-API für Apps: `src/renderer/core/api.js`
 - Beispiel-App „Über Helvetia-OS“
 
-## Neu auf `claude-meksle` (noch nicht in main)
+## Neu auf `claude-meksle` (PR #5, noch nicht in main)
+- Datei-Explorer (`apps/dateien/`) und App-Store (`apps/appstore/`)
+- App-Starter im context (`apps.list/launch`), DOM-Helfer `core/dom.js`
 - Fenster in der Größe änderbar (alle Ränder/Ecken), bleiben bei Auflösungswechsel sichtbar
 - Hauptprozess stabiler: nur eine Instanz, Neustart bei Absturz der Oberfläche, Fehler werden abgefangen
 
