@@ -1,0 +1,18 @@
+{
+  "name": "helvetia-os",
+  "version": "0.0.1",
+  "description": "Helvetia-OS – Desktop-Oberfläche auf Basis von Electron",
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:vm": "electron . --disable-gpu"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "45.6.1"
+  }
+}
