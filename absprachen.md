@@ -29,6 +29,7 @@ Neue Einträge unten anhängen, mit Datum und wer zugestimmt hat.
 
 ## Noch offen (bitte per Nachricht klären)
 
-- [ ] Aufteilung ab Phase 1: wer baut welche Teile
-- [ ] Tests und Linter (z.B. ESLint, Prettier, Test-Framework)
+- [ ] Aufteilung ab Phase 1 – Vorschlag meksle: meksle = unter der Oberfläche (main, Dienste, IPC, API, Fenster-System), levin = Aussehen und Apps
+- [ ] Tests und Linter – Vorschlag meksle: `npm test` mit `node --test` (keine Abhängigkeit), Linter später
+- [ ] Oberfläche als ES-Module, Hauptprozess CommonJS – Vorschlag meksle
 - [ ] Sprache für Code-Kommentare und Commits (bisher Deutsch)

@@ -3,16 +3,25 @@
 **Branch:** `claude-meksle`
 **Zuletzt aktualisiert:** 2026-12-04
 
-## Arbeite gerade an
-- Phase 0, Teil A: fertig, wartet auf Pull Request nach `main`.
+## Schwerpunkt
+Alles **unter der Oberfläche**: Hauptprozess, Systemdienste, IPC, Preload, System-API,
+Fenster-System. Das Aussehen (Design, theme.css, Bilder, App-Oberflächen) gehört levin.
+
+## Fertig (auf `claude-meksle`, noch nicht in `main`)
+- `codex-levin` (Alpenglühen-Design) in meinen Branch gemergt – Design unverändert übernommen
+- Fenster-System (`src/renderer/core/window-manager.js`): öffnen, verschieben, fokussieren,
+  minimieren, maximieren, schließen
+- App-Verwaltung (`core/app-registry.js`) + Startmenü + Fensterliste in levins Taskleiste
+- Einstellungen-Dienst (dauerhaft, typgeprüft) und Datei-Dienst (nur Home-Ordner,
+  Papierkorb statt Löschen) mit 14 Tests (`npm test`)
+- System-API für Apps: `src/renderer/core/api.js`
+- Beispiel-App „Über Helvetia-OS“
 
 ## Fasse diese Dateien/Ordner an
-- Grundgerüst: `package.json`, `src/main/`, `src/preload/`, `src/renderer/`, `README.md`, `CLAUDE.md`, `AGENTS.md`
+- `src/main/**`, `src/preload/**`, `src/renderer/core/**`, `src/renderer/shell/**`, `test/**`
 
-## Fertig
-- Branches, Ruleset geprüft (`main-schutz`), CLAUDE.md, AGENTS.md
-- `.gitignore`, `.editorconfig`, `.nvmrc`, README mit VM-Anleitung
-- Electron-Grundprojekt: startet getestet (headless) ein leeres Fenster
+## Fasse ich NICHT an
+- `src/renderer/theme.css`, `src/renderer/assets/**`, `src/renderer/renderer.js` (Uhr)
 
 ## Warte auf
-- Levin: Phase 0 Teil B (App in der Debian-VM starten) und Rückmeldung, ob es läuft.
+- levin: Antwort auf Nachricht „System-API bereit“ und Zustimmung zur Aufteilung
