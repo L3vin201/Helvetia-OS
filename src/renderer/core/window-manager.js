@@ -46,7 +46,7 @@ export class WindowManager extends EventTarget {
     return [...this.#windows.values()];
   }
 
-  open({ title, icon = null, width = 640, height = 420, minWidth = DEFAULT_MIN_WIDTH, minHeight = DEFAULT_MIN_HEIGHT, onClose = null }) {
+  open({ title, icon = null, width = 640, height = 420, minWidth = DEFAULT_MIN_WIDTH, minHeight = DEFAULT_MIN_HEIGHT, onClose = null, onGeometryChange = null }) {
     const id = this.#nextId++;
     const element = this.#buildElement(title, icon);
     this.#layer.append(element.root);
@@ -54,6 +54,7 @@ export class WindowManager extends EventTarget {
     const win = new AppWindow(this, id, element, onClose, {
       minWidth: Math.max(DEFAULT_MIN_WIDTH, minWidth),
       minHeight: Math.max(DEFAULT_MIN_HEIGHT, minHeight),
+      onGeometryChange,
     });
     this.#windows.set(id, win);
     this.#place(win, width, height);
@@ -120,6 +121,20 @@ export class WindowManager extends EventTarget {
 
   #emit() {
     this.dispatchEvent(new Event('change'));
+  }
+
+  // Gemerkte Geometrie einer App beim Öffnen anwenden, aber in den sichtbaren
+  // Bereich einpassen (falls sich die Auflösung seit dem letzten Mal geändert hat).
+  applySavedGeometry(win, geom) {
+    const { width, height } = this.#layerSize();
+    const w = clamp(Math.max(geom.width, win.minWidth), win.minWidth, width);
+    const h = clamp(Math.max(geom.height, win.minHeight), win.minHeight, height);
+    win.setGeometry({
+      width: w,
+      height: h,
+      left: clamp(geom.left, KEEP_VISIBLE - w, width - KEEP_VISIBLE),
+      top: clamp(geom.top, 0, Math.max(0, height - win.titlebarHeight)),
+    });
   }
 
   #topmostVisibleId() {
@@ -278,6 +293,7 @@ function startPointerDrag(win, handle, downEvent, onMove) {
     handle.removeEventListener('pointermove', move);
     handle.removeEventListener('pointerup', up);
     handle.removeEventListener('pointercancel', up);
+    win._notifyGeometryChange();
   };
   handle.addEventListener('pointermove', move);
   handle.addEventListener('pointerup', up);
@@ -289,18 +305,25 @@ class AppWindow {
   maximized = false;
   #manager;
   #onClose;
+  #onGeometryChange;
   #closed = false;
   // Gemerkte Geometrie, damit sie das Maximieren überlebt und bei Auflösungswechsel
   // bekannt ist (die CSS-Klasse is-maximized überschreibt sie nur sichtbar).
   #geometry = { left: 0, top: 0, width: 640, height: 420 };
 
-  constructor(manager, id, element, onClose, { minWidth, minHeight }) {
+  constructor(manager, id, element, onClose, { minWidth, minHeight, onGeometryChange }) {
     this.#manager = manager;
     this.id = id;
     this.element = element;
     this.#onClose = onClose;
+    this.#onGeometryChange = onGeometryChange;
     this.minWidth = minWidth;
     this.minHeight = minHeight;
+  }
+
+  /** @internal vom Fenster-System nach Verschieben/Größenänderung aufgerufen */
+  _notifyGeometryChange() {
+    if (!this.maximized && this.#onGeometryChange) this.#onGeometryChange(this.geometry);
   }
 
   get contentElement() {
