@@ -6,7 +6,8 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "start:vm": "electron . --disable-gpu"
+    "start:vm": "electron . --disable-gpu",
+    "test": "node --test \"test/**/*.test.js\""
   },
   "engines": {
     "node": ">=22"
