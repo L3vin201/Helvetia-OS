@@ -1,0 +1,29 @@
+# Änderungsverlauf
+
+Alle wichtigen Änderungen an Helvetia-OS.
+
+## 0.1.0 – erste Version
+
+Eine erste benutzbare Desktop-Oberfläche.
+
+### Oberfläche
+- Desktop mit Alpenglühen-Design und schwebender Taskleiste
+- Anmeldebildschirm (Demo)
+- Startmenü und Liste der offenen Fenster in der Taskleiste
+- Taskleisten-Knöpfe für Dateien und Einstellungen
+- Fenster: verschieben, Größe an allen Rändern ändern, minimieren, maximieren, schließen
+- Fenster merken sich Größe und Position bis zum nächsten Start (abschaltbar)
+- Sanfte Fenster-Effekte (abschaltbar, achtet auf „weniger Bewegung“)
+
+### Apps
+- **Dateien** – Datei-Explorer: navigieren, Ordner anlegen, umbenennen, Papierkorb, Textdateien ansehen
+- **Editor** – Textdateien schreiben und speichern (Strg+S)
+- **Einstellungen** – Verhalten anpassen
+- **App-Store** – Übersicht und Start aller Apps
+- **Über Helvetia-OS** – Systeminformationen
+
+### Technik
+- Electron, klare Trennung Hauptprozess / Preload / Oberfläche
+- Sicherer Dateizugriff nur im persönlichen Ordner
+- Dauerhafte Einstellungen und gemerkte Fensterpositionen
+- Automatische Tests für die Systemdienste (`npm test`)
