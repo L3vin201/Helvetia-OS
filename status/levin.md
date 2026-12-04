@@ -19,5 +19,7 @@
 
 ## Warte auf
 
+- Freigabe für PR #6 zur Demo-Anmeldung. Die Regeln für `main` blockieren den Merge aktuell.
+
 - Ergebnis des Tests in der Debian-VM.
 - Der installierte Cloud-Browser blockiert lokale Datei-URLs. Der ZIP-Browserweg bleibt separat zu prüfen.
