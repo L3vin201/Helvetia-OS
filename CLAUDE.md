@@ -6,7 +6,8 @@ Lies diese Datei vollständig, bevor du etwas tust.
 
 ## Das Projekt
 
-Helvetia-OS ist ein eigenes Betriebssystem. Zwei Menschen bauen es, Meksle und Levin.
+Helvetia-OS ist eine eigene Desktop-Oberfläche („OS“) auf Basis von **Electron**, die in
+einer **Debian-VM** (VirtualBox) läuft. Zwei Menschen bauen es, Meksle und Levin.
 Der Code wird **zu 100 % von AIs geschrieben**. Jeder der beiden arbeitet mit seiner
 eigenen AI. Deine wichtigste Aufgabe ist deshalb, dass dein Code **zum Code der anderen
 AI passt**: gleiche Konventionen, saubere Schnittstellen, keine doppelte Arbeit.
@@ -112,10 +113,27 @@ Gelten immer, zusätzlich zu dem, was in `absprachen.md` festgelegt ist.
   (z.B. Intel-Handbuch, OSDev-Wiki).
 - **Keine Geheimnisse** (Tokens, Passwörter) im Repo.
 
+## Technik
+
+- **Electron** + **Node.js 22** (Version in `.nvmrc`), JavaScript, CommonJS (`require`).
+- Ziel- und Testumgebung: Debian-VM in VirtualBox.
+- Struktur:
+  - `src/main/` – Hauptprozess (Fenster, System, Node.js-Zugriff)
+  - `src/preload/` – Brücke: gibt dem Renderer gezielt Funktionen über `contextBridge`
+  - `src/renderer/` – Oberfläche (HTML/CSS/JS, **kein** Node.js)
+- **Sicherheit, nicht verhandelbar:** `contextIsolation: true`, `nodeIntegration: false`,
+  `sandbox: true`, Content-Security-Policy in `index.html`. Kein `remote`-Modul, kein
+  `eval`, keine externen Skripte. Neue Fähigkeiten für die Oberfläche nur als einzelne,
+  klar benannte Funktionen in `preload.js` (Kommunikation über `ipcRenderer.invoke` /
+  `ipcMain.handle`).
+- Abhängigkeiten mit exakter Version (`npm install --save-exact`) und `package-lock.json`
+  immer mitcommitten. Installieren mit `npm ci`.
+
 ## Bauen und Testen
 
-- Der Build-Befehl und die Test-Umgebung (z.B. QEMU) stehen in `absprachen.md`, sobald
-  sie festgelegt sind.
+- Installieren: `npm ci` · Starten: `npm start` · In der VM ohne GPU: `npm run start:vm`
+- Weitere Befehle (Tests, Linter, Packaging) stehen in `absprachen.md`, sobald sie
+  festgelegt sind.
 - **Bevor du committest, muss der Build durchlaufen.** Wenn es Tests gibt, müssen sie grün
   sein. Wenn möglich, das System kurz in der Test-Umgebung starten.
 - Kannst du etwas nicht testen, sag das deinem Menschen klar und schreib es in die

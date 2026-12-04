@@ -1,0 +1,27 @@
+# Abhängigkeiten
+node_modules/
+
+# Build-Ausgaben
+dist/
+out/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Umgebungsvariablen / Geheimnisse
+.env
+.env.*
+
+# Editor / Betriebssystem
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# VirtualBox
+*.vdi
+*.vbox
+*.vbox-prev
