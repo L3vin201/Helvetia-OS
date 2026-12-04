@@ -29,6 +29,8 @@ Neue Einträge unten anhängen, mit Datum und wer zugestimmt hat.
 
 ## Noch offen (bitte per Nachricht klären)
 
+- [ ] **WICHTIG – Schullaptops:** LanSchool Air unterstützt kein Linux. Vorschlag meksle: Helvetia-OS als Vollbild-Electron-App auf Windows, kein eingebauter Browser, nichts umgehen (siehe Nachricht 2026-12-04_1515)
+
 - [ ] Aufteilung ab Phase 1 – Vorschlag meksle: meksle = unter der Oberfläche (main, Dienste, IPC, API, Fenster-System), levin = Aussehen und Apps
 - [ ] Tests und Linter – Vorschlag meksle: `npm test` mit `node --test` (keine Abhängigkeit), Linter später
 - [ ] Oberfläche als ES-Module, Hauptprozess CommonJS – Vorschlag meksle
