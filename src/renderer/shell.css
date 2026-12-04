@@ -179,8 +179,93 @@
   user-select: none;
 }
 
-.window.is-dragging .window-titlebar {
+.window.is-interacting .window-titlebar {
   cursor: grabbing;
+}
+
+/* Während Verschieben/Größenänderung keine Textauswahl, und Maus-Ereignisse
+   gehen nicht an den Fensterinhalt verloren. */
+.window.is-interacting {
+  user-select: none;
+}
+
+.window.is-interacting .window-content {
+  pointer-events: none;
+}
+
+/* ---------- Griffe für die Größenänderung ---------- */
+.window-resizer {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+}
+
+.window.is-maximized .window-resizer {
+  display: none; /* maximiert wird nicht in der Größe geändert */
+}
+
+.window-resizer-n,
+.window-resizer-s {
+  inset-inline: 0.6rem;
+  block-size: 0.4rem;
+  cursor: ns-resize;
+}
+
+.window-resizer-e,
+.window-resizer-w {
+  inset-block: 0.6rem;
+  inline-size: 0.4rem;
+  cursor: ew-resize;
+}
+
+.window-resizer-n {
+  inset-block-start: -0.1rem;
+}
+
+.window-resizer-s {
+  inset-block-end: -0.1rem;
+}
+
+.window-resizer-e {
+  inset-inline-end: -0.1rem;
+}
+
+.window-resizer-w {
+  inset-inline-start: -0.1rem;
+}
+
+/* Ecken: etwas größer und über den Kanten. */
+.window-resizer-ne,
+.window-resizer-nw,
+.window-resizer-se,
+.window-resizer-sw {
+  z-index: 2;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+}
+
+.window-resizer-ne {
+  inset-block-start: -0.1rem;
+  inset-inline-end: -0.1rem;
+  cursor: nesw-resize;
+}
+
+.window-resizer-nw {
+  inset-block-start: -0.1rem;
+  inset-inline-start: -0.1rem;
+  cursor: nwse-resize;
+}
+
+.window-resizer-se {
+  inset-block-end: -0.1rem;
+  inset-inline-end: -0.1rem;
+  cursor: nwse-resize;
+}
+
+.window-resizer-sw {
+  inset-block-end: -0.1rem;
+  inset-inline-start: -0.1rem;
+  cursor: nesw-resize;
 }
 
 .window-icon {

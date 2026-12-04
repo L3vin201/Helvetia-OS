@@ -1,19 +1,24 @@
-// Fenster-System: erstellt, verschiebt, fokussiert, minimiert, maximiert und schließt
-// Fenster innerhalb des Desktops.
+// Fenster-System: erstellt, verschiebt, vergrößert, fokussiert, minimiert, maximiert
+// und schließt Fenster innerhalb des Desktops.
 //
 // Schnittstelle:
 //   const wm = new WindowManager(layerElement)
-//   const win = wm.open({ title, icon, width, height, onClose })
+//   const win = wm.open({ title, icon, width, height, minWidth, minHeight, onClose })
 //     win.id, win.contentElement, win.focus(), win.minimize(), win.restore(),
 //     win.toggleMaximize(), win.close(), win.setTitle(text)
 //   wm.windows()            → Liste der offenen Fenster (Reihenfolge des Öffnens)
 //   wm.focusedId            → id des aktiven Fensters oder null
+//   wm.destroy()            → entfernt globale Listener (beim Herunterfahren)
 //   wm.addEventListener('change', handler)  → bei jeder Änderung (öffnen, schließen,
 //                                             Fokus, minimieren, Titel)
 
 const CASCADE_STEP = 28;
-const MIN_WIDTH = 240;
-const MIN_HEIGHT = 140;
+const DEFAULT_MIN_WIDTH = 240;
+const DEFAULT_MIN_HEIGHT = 140;
+// So viel vom Fenster muss sichtbar bleiben, damit man es nie „verliert“.
+const KEEP_VISIBLE = 80;
+// Ränder zum Anfassen für die Größenänderung (Nord, Süd, Ost, West und Ecken).
+const RESIZE_EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
 export class WindowManager extends EventTarget {
   #layer;
@@ -21,26 +26,39 @@ export class WindowManager extends EventTarget {
   #nextId = 1;
   #nextZ = 1;
   #cascade = 0;
+  #onViewportResize;
   focusedId = null;
 
   constructor(layerElement) {
     super();
     this.#layer = layerElement;
+    // Ändert sich die Fläche (z.B. Auflösung der VM, Fenstergröße), bleiben alle
+    // Fenster sichtbar und passen sich der neuen Größe an.
+    this.#onViewportResize = () => this.#keepAllOnScreen();
+    window.addEventListener('resize', this.#onViewportResize);
+  }
+
+  destroy() {
+    window.removeEventListener('resize', this.#onViewportResize);
   }
 
   windows() {
     return [...this.#windows.values()];
   }
 
-  open({ title, icon = null, width = 640, height = 420, onClose = null }) {
+  open({ title, icon = null, width = 640, height = 420, minWidth = DEFAULT_MIN_WIDTH, minHeight = DEFAULT_MIN_HEIGHT, onClose = null }) {
     const id = this.#nextId++;
     const element = this.#buildElement(title, icon);
     this.#layer.append(element.root);
 
-    const win = new AppWindow(this, id, element, onClose);
+    const win = new AppWindow(this, id, element, onClose, {
+      minWidth: Math.max(DEFAULT_MIN_WIDTH, minWidth),
+      minHeight: Math.max(DEFAULT_MIN_HEIGHT, minHeight),
+    });
     this.#windows.set(id, win);
-    this.#place(element.root, width, height);
+    this.#place(win, width, height);
     this.#makeDraggable(win, element.titlebar);
+    this.#makeResizable(win);
 
     element.root.addEventListener('pointerdown', () => this.focus(id));
     element.buttons.minimize.addEventListener('click', () => win.minimize());
@@ -148,53 +166,122 @@ export class WindowManager extends EventTarget {
     content.className = 'window-content';
 
     root.append(titlebar, content);
+
+    // Griffe für die Größenänderung (unsichtbar, nur zum Anfassen).
+    const resizers = {};
+    for (const edge of RESIZE_EDGES) {
+      const grip = document.createElement('div');
+      grip.className = `window-resizer window-resizer-${edge}`;
+      resizers[edge] = grip;
+      root.append(grip);
+    }
+
     root.setAttribute('aria-label', title);
-    return { root, titlebar, titleText, content, buttons };
+    return { root, titlebar, titleText, content, buttons, resizers };
   }
 
-  #place(root, width, height) {
+  #place(win, width, height) {
     const bounds = this.#layer.getBoundingClientRect();
-    const w = Math.max(MIN_WIDTH, Math.min(width, bounds.width));
-    const h = Math.max(MIN_HEIGHT, Math.min(height, bounds.height));
+    const w = Math.max(win.minWidth, Math.min(width, bounds.width));
+    const h = Math.max(win.minHeight, Math.min(height, bounds.height));
     const baseX = Math.max(0, (bounds.width - w) / 2 - 3 * CASCADE_STEP);
     const baseY = Math.max(0, (bounds.height - h) / 2 - 3 * CASCADE_STEP);
     const offset = (this.#cascade++ % 7) * CASCADE_STEP;
-    root.style.width = `${w}px`;
-    root.style.height = `${h}px`;
-    root.style.left = `${Math.min(baseX + offset, Math.max(0, bounds.width - w))}px`;
-    root.style.top = `${Math.min(baseY + offset, Math.max(0, bounds.height - h))}px`;
+    win.setGeometry({
+      left: Math.min(baseX + offset, Math.max(0, bounds.width - w)),
+      top: Math.min(baseY + offset, Math.max(0, bounds.height - h)),
+      width: w,
+      height: h,
+    });
+  }
+
+  #layerSize() {
+    const bounds = this.#layer.getBoundingClientRect();
+    return { width: bounds.width, height: bounds.height };
+  }
+
+  #keepAllOnScreen() {
+    const { width, height } = this.#layerSize();
+    for (const win of this.#windows.values()) {
+      if (win.maximized) continue;
+      const g = win.geometry;
+      const w = Math.min(g.width, width);
+      const h = Math.min(g.height, height);
+      win.setGeometry({
+        width: w,
+        height: h,
+        left: clamp(g.left, KEEP_VISIBLE - w, width - KEEP_VISIBLE),
+        top: clamp(g.top, 0, Math.max(0, height - win.titlebarHeight)),
+      });
+    }
   }
 
   #makeDraggable(win, handle) {
     handle.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || event.target.closest('button') || win.maximized) return;
-      const root = win.element.root;
-      const startX = event.clientX;
-      const startY = event.clientY;
-      const startLeft = root.offsetLeft;
-      const startTop = root.offsetTop;
-      handle.setPointerCapture(event.pointerId);
-      root.classList.add('is-dragging');
-
-      const onMove = (moveEvent) => {
-        const bounds = this.#layer.getBoundingClientRect();
-        // Titelleiste muss immer erreichbar bleiben, damit das Fenster nicht „verloren geht“.
-        const left = clamp(startLeft + moveEvent.clientX - startX, 80 - root.offsetWidth, bounds.width - 80);
-        const top = clamp(startTop + moveEvent.clientY - startY, 0, bounds.height - handle.offsetHeight);
-        root.style.left = `${left}px`;
-        root.style.top = `${top}px`;
-      };
-      const onUp = () => {
-        root.classList.remove('is-dragging');
-        handle.removeEventListener('pointermove', onMove);
-        handle.removeEventListener('pointerup', onUp);
-        handle.removeEventListener('pointercancel', onUp);
-      };
-      handle.addEventListener('pointermove', onMove);
-      handle.addEventListener('pointerup', onUp);
-      handle.addEventListener('pointercancel', onUp);
+      const start = win.geometry;
+      startPointerDrag(win, handle, event, (dx, dy) => {
+        const { width, height } = this.#layerSize();
+        win.setGeometry({
+          ...start,
+          // Titelleiste muss immer erreichbar bleiben.
+          left: clamp(start.left + dx, KEEP_VISIBLE - start.width, width - KEEP_VISIBLE),
+          top: clamp(start.top + dy, 0, Math.max(0, height - win.titlebarHeight)),
+        });
+      });
     });
   }
+
+  #makeResizable(win) {
+    for (const edge of RESIZE_EDGES) {
+      const grip = win.element.resizers[edge];
+      grip.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || win.maximized) return;
+        event.stopPropagation(); // nicht zugleich verschieben
+        const start = win.geometry;
+        const { width: layerW, height: layerH } = this.#layerSize();
+        startPointerDrag(win, grip, event, (dx, dy) => {
+          let { left, top, width, height } = start;
+          if (edge.includes('e')) width = clamp(start.width + dx, win.minWidth, layerW - start.left);
+          if (edge.includes('s')) height = clamp(start.height + dy, win.minHeight, layerH - start.top);
+          if (edge.includes('w')) {
+            // Linke Kante: Breite wächst nach links, der rechte Rand bleibt fest.
+            const right = start.left + start.width;
+            width = clamp(start.width - dx, win.minWidth, right);
+            left = right - width;
+          }
+          if (edge.includes('n')) {
+            const bottom = start.top + start.height;
+            height = clamp(start.height - dy, win.minHeight, bottom);
+            top = bottom - height;
+          }
+          win.setGeometry({ left, top, width, height });
+        });
+      });
+    }
+  }
+}
+
+// Gemeinsame Zeiger-Logik für Verschieben und Größenänderung: fängt den Zeiger ein,
+// ruft onMove(dx, dy) und räumt am Ende auf.
+function startPointerDrag(win, handle, downEvent, onMove) {
+  const root = win.element.root;
+  const startX = downEvent.clientX;
+  const startY = downEvent.clientY;
+  handle.setPointerCapture(downEvent.pointerId);
+  root.classList.add('is-interacting');
+
+  const move = (event) => onMove(event.clientX - startX, event.clientY - startY);
+  const up = () => {
+    root.classList.remove('is-interacting');
+    handle.releasePointerCapture?.(downEvent.pointerId);
+    handle.removeEventListener('pointermove', move);
+    handle.removeEventListener('pointerup', up);
+    handle.removeEventListener('pointercancel', up);
+  };
+  handle.addEventListener('pointermove', move);
+  handle.addEventListener('pointerup', up);
+  handle.addEventListener('pointercancel', up);
 }
 
 class AppWindow {
@@ -203,12 +290,17 @@ class AppWindow {
   #manager;
   #onClose;
   #closed = false;
+  // Gemerkte Geometrie, damit sie das Maximieren überlebt und bei Auflösungswechsel
+  // bekannt ist (die CSS-Klasse is-maximized überschreibt sie nur sichtbar).
+  #geometry = { left: 0, top: 0, width: 640, height: 420 };
 
-  constructor(manager, id, element, onClose) {
+  constructor(manager, id, element, onClose, { minWidth, minHeight }) {
     this.#manager = manager;
     this.id = id;
     this.element = element;
     this.#onClose = onClose;
+    this.minWidth = minWidth;
+    this.minHeight = minHeight;
   }
 
   get contentElement() {
@@ -222,6 +314,23 @@ class AppWindow {
   get iconUrl() {
     const img = this.element.titlebar.querySelector('.window-icon');
     return img ? img.getAttribute('src') : null;
+  }
+
+  get geometry() {
+    return { ...this.#geometry };
+  }
+
+  get titlebarHeight() {
+    return this.element.titlebar.offsetHeight || 40;
+  }
+
+  setGeometry({ left, top, width, height }) {
+    this.#geometry = { left, top, width, height };
+    const root = this.element.root;
+    root.style.left = `${Math.round(left)}px`;
+    root.style.top = `${Math.round(top)}px`;
+    root.style.width = `${Math.round(width)}px`;
+    root.style.height = `${Math.round(height)}px`;
   }
 
   setTitle(text) {
@@ -245,8 +354,9 @@ class AppWindow {
   toggleMaximize() {
     this.maximized = !this.maximized;
     this.element.root.classList.toggle('is-maximized', this.maximized);
-    this.element.buttons.maximize.setAttribute('aria-label', this.maximized ? 'Wiederherstellen' : 'Maximieren');
-    this.element.buttons.maximize.title = this.element.buttons.maximize.getAttribute('aria-label');
+    const label = this.maximized ? 'Wiederherstellen' : 'Maximieren';
+    this.element.buttons.maximize.setAttribute('aria-label', label);
+    this.element.buttons.maximize.title = label;
   }
 
   close() {
