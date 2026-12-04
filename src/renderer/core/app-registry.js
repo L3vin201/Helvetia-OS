@@ -12,9 +12,11 @@
 //     },
 //   }
 //
-// context: { window, system }
-//   window → das AppWindow (setTitle, close, ...)
-//   system → window.helvetia.system (Systemfunktionen aus preload.js)
+// context: { window, system, settings, files }
+//   window   → das AppWindow (setTitle, close, ...)
+//   system, settings, files → System-API, beschrieben in core/api.js
+
+import * as api from './api.js';
 
 const ID_PATTERN = /^[a-z0-9-]+$/;
 
@@ -67,7 +69,12 @@ export class AppRegistry {
     running.add(win.id);
 
     try {
-      cleanup = appDefinition.mount(win.contentElement, { window: win, system: window.helvetia.system });
+      cleanup = appDefinition.mount(win.contentElement, {
+        window: win,
+        system: api.system,
+        settings: api.settings,
+        files: api.files,
+      });
     } catch (error) {
       console.error(`App ${id} konnte nicht gestartet werden:`, error);
       win.contentElement.replaceChildren(errorMessage(`${appDefinition.name} konnte nicht gestartet werden.`));

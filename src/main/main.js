@@ -1,7 +1,12 @@
 // Hauptprozess: startet die App und öffnet das Hauptfenster.
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, shell } = require('electron');
 const path = require('node:path');
 const { registerSystemHandlers } = require('./ipc/system');
+const { registerSettingsHandlers } = require('./ipc/settings');
+const { registerFileHandlers } = require('./ipc/files');
+const { SettingsStore } = require('./services/settings-store');
+const { SETTINGS_DEFAULTS } = require('./services/settings-schema');
+const { FileService } = require('./services/file-service');
 
 function createMainWindow() {
   const win = new BrowserWindow({
@@ -25,8 +30,17 @@ function createMainWindow() {
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
 }
 
-app.whenReady().then(() => {
+function registerServices() {
+  const settings = SettingsStore.load(path.join(app.getPath('userData'), 'settings.json'), SETTINGS_DEFAULTS);
+  const files = new FileService(app.getPath('home'), { trashItem: (p) => shell.trashItem(p) });
+
   registerSystemHandlers();
+  registerSettingsHandlers(settings);
+  registerFileHandlers(files);
+}
+
+app.whenReady().then(() => {
+  registerServices();
   createMainWindow();
 
   app.on('activate', () => {

@@ -2,12 +2,50 @@
 // Neue Funktionen für die Oberfläche hier gezielt über contextBridge freigeben,
 // niemals ganze Node-Module oder ipcRenderer selbst durchreichen.
 //
-// Schnittstelle in der Oberfläche: window.helvetia
-//   helvetia.system.getInfo() → Promise<SystemInfo>  (siehe src/main/ipc/system.js)
+// Apps benutzen window.helvetia NICHT direkt, sondern src/renderer/core/api.js.
+// Grund: contextBridge gibt bei Fehlern nur die Meldung weiter (error.code geht verloren).
+// Deshalb liefert jede Funktion hier ein Ergebnis-Objekt:
+//   { ok: true, value }  oder  { ok: false, code, message }
+// und api.js macht daraus wieder einen normalen Wert bzw. einen Fehler mit error.code.
+//
+// Kanäle und Bedeutung: siehe src/main/ipc/*.js, Beschreibung der API: core/api.js.
 const { contextBridge, ipcRenderer } = require('electron');
+
+// Electron verpackt Fehler aus dem Hauptprozess als
+// "Error invoking remote method '…': Error: [CODE] Nachricht".
+async function call(channel, ...args) {
+  try {
+    return { ok: true, value: await ipcRenderer.invoke(channel, ...args) };
+  } catch (error) {
+    const match = /\[([A-Z_]+)\] (.*)$/s.exec(error.message);
+    return match
+      ? { ok: false, code: match[1], message: match[2] }
+      : { ok: false, code: 'UNBEKANNT', message: 'Unbekannter Fehler im System' };
+  }
+}
 
 contextBridge.exposeInMainWorld('helvetia', {
   system: {
-    getInfo: () => ipcRenderer.invoke('system:get-info'),
+    getInfo: () => call('system:get-info'),
+  },
+  settings: {
+    getAll: () => call('settings:get-all'),
+    get: (key) => call('settings:get', key),
+    set: (key, value) => call('settings:set', key, value),
+    reset: (key) => call('settings:reset', key),
+    onChange: (callback) => {
+      const listener = (_event, change) => callback(change);
+      ipcRenderer.on('settings:changed', listener);
+      return () => ipcRenderer.removeListener('settings:changed', listener);
+    },
+  },
+  files: {
+    list: (dir) => call('files:list', dir),
+    stat: (p) => call('files:stat', p),
+    readText: (p) => call('files:read-text', p),
+    writeText: (p, text) => call('files:write-text', p, text),
+    createFolder: (p) => call('files:create-folder', p),
+    rename: (p, newName) => call('files:rename', p, newName),
+    trash: (p) => call('files:trash', p),
   },
 });

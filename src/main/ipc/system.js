@@ -1,10 +1,11 @@
 // IPC-Handler für Systeminformationen.
 // Kanal: 'system:get-info' → liefert ein einfaches Objekt (nur Daten, keine Funktionen).
-const { app, ipcMain } = require('electron');
+const { app } = require('electron');
 const os = require('node:os');
+const { handle } = require('./handle');
 
 function registerSystemHandlers() {
-  ipcMain.handle('system:get-info', () => ({
+  handle('system:get-info', () => ({
     version: app.getVersion(),
     electron: process.versions.electron,
     node: process.versions.node,
