@@ -21,9 +21,12 @@ const app = {
   singleInstance: false,            // optional: true = nur ein Fenster gleichzeitig
 
   // Baut die Oberfläche der App in `container` (das Innere des Fensters).
-  mount(container, { window, system }) {
-    // window: das Fenster (window.setTitle('…'), window.close())
-    // system: Systemfunktionen aus preload.js (z.B. system.getInfo())
+  mount(container, { window, system, settings, files }) {
+    // window:   das Fenster (window.setTitle('…'), window.close())
+    // system:   system.getInfo()
+    // settings: Einstellungen lesen/speichern, settings.onChange(fn)
+    // files:    Dateien im Home-Ordner (list, readText, writeText, …)
+    // Vollständige Beschreibung und Fehlercodes: src/renderer/core/api.js
 
     // Optional: Funktion zurückgeben, die beim Schließen aufräumt
     // (Timer stoppen, Event-Listener entfernen …).
@@ -43,6 +46,11 @@ export default app;
 - Keine Inline-Styles in HTML und keine `<style>`-Blöcke (die Content-Security-Policy
   blockiert sie). CSS gehört in `shell.css` unter einen eigenen Abschnitt mit
   Klasse `.app-<id>`.
-- Braucht die App Systemzugriff (Dateien, Prozesse …), wird dafür eine neue Funktion in
-  `src/preload/preload.js` und ein Handler in `src/main/ipc/` gebaut. Vorher mit der
-  anderen Seite absprechen (Nachricht im Branch `kommunikation`).
+- Systemzugriff nur über `system`, `settings` und `files` aus dem context, nie über
+  `window.helvetia` direkt.
+- Fehler abfangen und dem Benutzer verständlich zeigen: `error.message` ist deutsch und
+  lesbar, mit `error.code` kann gezielt reagiert werden (z.B. `'NICHT_GEFUNDEN'`).
+- Wird neuer Systemzugriff gebraucht (z.B. Prozesse, Netzwerk), entsteht dafür ein
+  Dienst in `src/main/services/`, ein Handler in `src/main/ipc/`, eine Funktion in
+  `src/preload/preload.js` und `src/renderer/core/api.js`. Vorher mit der anderen Seite
+  absprechen (Nachricht im Branch `kommunikation`).

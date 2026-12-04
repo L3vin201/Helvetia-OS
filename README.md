@@ -7,9 +7,17 @@ läuft. Entwickelt von Meksle und Levin, der Code wird komplett mit AI geschrieb
 
 ```
 src/
-  main/main.js         Hauptprozess: App-Start, Fenster (Node.js-Zugriff)
+  main/
+    main.js            Hauptprozess: App-Start, Fenster, Dienste
+    services/          Systemdienste: Einstellungen, Dateien (mit Tests)
+    ipc/               Verbindung der Dienste zur Oberfläche
   preload/preload.js   Einzige Brücke zwischen Hauptprozess und Oberfläche
-  renderer/            Oberfläche: index.html, styles.css, renderer.js (kein Node.js)
+  renderer/            Oberfläche (kein Node.js)
+    index.html, theme.css, shell.css, styles.css, renderer.js
+    core/              Fenster-System, App-Verwaltung, System-API (api.js)
+    shell/             Startmenü, Fensterliste
+    apps/              Apps (Anleitung: apps/README.md)
+test/                  Tests für die Systemdienste
 ```
 
 ## Einrichtung in der Debian-VM
@@ -75,6 +83,7 @@ Versionen aus `package-lock.json`.
 | `npm ci` | Abhängigkeiten installieren |
 | `npm start` | App starten |
 | `npm run start:vm` | App ohne Grafikbeschleunigung starten (für VMs) |
+| `npm test` | Tests ausführen |
 
 ## Branches
 

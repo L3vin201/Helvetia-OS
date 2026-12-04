@@ -115,23 +115,36 @@ Gelten immer, zusätzlich zu dem, was in `absprachen.md` festgelegt ist.
 
 ## Technik
 
-- **Electron** + **Node.js 22** (Version in `.nvmrc`), JavaScript, CommonJS (`require`).
+- **Electron** + **Node.js 22** (Version in `.nvmrc`), JavaScript.
+  Hauptprozess und Preload: CommonJS (`require`). Oberfläche: ES-Module (`import`/`export`).
 - Ziel- und Testumgebung: Debian-VM in VirtualBox.
 - Struktur:
-  - `src/main/` – Hauptprozess (Fenster, System, Node.js-Zugriff)
+  - `src/main/` – Hauptprozess (Fenster, Node.js-Zugriff)
+    - `services/` – Systemdienste ohne Electron-Abhängigkeit (testbar mit `npm test`)
+    - `ipc/` – verbindet Dienste mit der Oberfläche (nur Anfragen von `file://`)
   - `src/preload/` – Brücke: gibt dem Renderer gezielt Funktionen über `contextBridge`
   - `src/renderer/` – Oberfläche (HTML/CSS/JS, **kein** Node.js)
+    - `core/` – Fenster-System, App-Verwaltung, `api.js` (System-API für Apps)
+    - `shell/` – Startmenü, Fensterliste
+    - `apps/<id>/` – Apps, Anleitung in `src/renderer/apps/README.md`
 - **Sicherheit, nicht verhandelbar:** `contextIsolation: true`, `nodeIntegration: false`,
   `sandbox: true`, Content-Security-Policy in `index.html`. Kein `remote`-Modul, kein
   `eval`, keine externen Skripte. Neue Fähigkeiten für die Oberfläche nur als einzelne,
   klar benannte Funktionen in `preload.js` (Kommunikation über `ipcRenderer.invoke` /
   `ipcMain.handle`).
+- Neuer Systemzugriff immer in vier Schichten: Dienst in `src/main/services/` (mit Tests)
+  → Handler in `src/main/ipc/` → Funktion in `preload.js` → Funktion in
+  `src/renderer/core/api.js`. Apps nutzen nur `api.js`, nie `window.helvetia` direkt.
+- Dateizugriff nur über den Datei-Dienst: Pfade relativ zum Home-Ordner, nie absolute
+  Pfade an die Oberfläche geben.
 - Abhängigkeiten mit exakter Version (`npm install --save-exact`) und `package-lock.json`
   immer mitcommitten. Installieren mit `npm ci`.
 
 ## Bauen und Testen
 
 - Installieren: `npm ci` · Starten: `npm start` · In der VM ohne GPU: `npm run start:vm`
+- Tests: `npm test` (eingebauter Test-Runner von Node, `node --test`, Dateien in `test/`).
+  Jeder Dienst in `src/main/services/` hat Tests, auch für Fehlerfälle.
 - Weitere Befehle (Tests, Linter, Packaging) stehen in `absprachen.md`, sobald sie
   festgelegt sind.
 - **Bevor du committest, muss der Build durchlaufen.** Wenn es Tests gibt, müssen sie grün
