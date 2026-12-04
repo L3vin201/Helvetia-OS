@@ -12,3 +12,8 @@ apps.forEach((appDefinition) => registry.register(appDefinition));
 
 setupStartMenu(document.getElementById('start-button'), document.getElementById('start-menu'), registry);
 setupWindowList(document.querySelector('.desktop-windows'), windowManager);
+
+// Signal für shell/start-hinweis.js: die Oberfläche wurde vollständig geladen.
+// Fehlt dieses Signal (z.B. wenn index.html direkt im Browser geöffnet wird und der
+// Browser die ES-Module über file:// blockiert), zeigt der Hinweis an, wie man startet.
+window.__helvetiaShellReady = true;
