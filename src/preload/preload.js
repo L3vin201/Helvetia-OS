@@ -39,6 +39,10 @@ contextBridge.exposeInMainWorld('helvetia', {
       return () => ipcRenderer.removeListener('settings:changed', listener);
     },
   },
+  windowState: {
+    get: (appId) => call('window-state:get', appId),
+    set: (appId, geom) => call('window-state:set', appId, geom),
+  },
   files: {
     list: (dir) => call('files:list', dir),
     stat: (p) => call('files:stat', p),

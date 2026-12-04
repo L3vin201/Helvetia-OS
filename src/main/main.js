@@ -7,6 +7,8 @@ const { registerFileHandlers } = require('./ipc/files');
 const { SettingsStore } = require('./services/settings-store');
 const { SETTINGS_DEFAULTS } = require('./services/settings-schema');
 const { FileService } = require('./services/file-service');
+const { WindowStateStore } = require('./services/window-state-store');
+const { registerWindowStateHandlers } = require('./ipc/window-state');
 
 const INDEX_HTML = path.join(__dirname, '..', 'renderer', 'index.html');
 // Stürzt die Oberfläche wiederholt kurz hintereinander ab, wird nicht endlos neu
@@ -103,10 +105,12 @@ function openExternal(url) {
 function registerServices() {
   const settings = SettingsStore.load(path.join(app.getPath('userData'), 'settings.json'), SETTINGS_DEFAULTS);
   const files = new FileService(app.getPath('home'), { trashItem: (p) => shell.trashItem(p) });
+  const windowState = WindowStateStore.load(path.join(app.getPath('userData'), 'fenster.json'));
 
   registerSystemHandlers();
   registerSettingsHandlers(settings);
   registerFileHandlers(files);
+  registerWindowStateHandlers(windowState);
 }
 
 function start() {

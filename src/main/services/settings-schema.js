@@ -5,6 +5,10 @@ const SETTINGS_DEFAULTS = Object.freeze({
   'system.sprache': 'de-CH',
   'desktop.hintergrund': 'alpengluehen',
   'uhr.sekundenAnzeigen': false,
+  // Fenster merken sich Größe und Position je App bis zum nächsten Start.
+  'fenster.positionMerken': true,
+  // Sanfte Ein-/Ausblendung beim Öffnen und Schließen von Fenstern.
+  'fenster.effekte': true,
 });
 
 module.exports = { SETTINGS_DEFAULTS };
