@@ -21,12 +21,14 @@ const app = {
   singleInstance: false,            // optional: true = nur ein Fenster gleichzeitig
 
   // Baut die Oberfläche der App in `container` (das Innere des Fensters).
-  mount(container, { window, system, settings, files }) {
+  mount(container, { window, system, settings, files, apps }) {
     // window:   das Fenster (window.setTitle('…'), window.close())
     // system:   system.getInfo()
     // settings: Einstellungen lesen/speichern, settings.onChange(fn)
     // files:    Dateien im Home-Ordner (list, readText, writeText, …)
+    // apps:     apps.list() / apps.launch(id) – andere Apps auflisten und starten
     // Vollständige Beschreibung und Fehlercodes: src/renderer/core/api.js
+    // Oberflächen sicher bauen: Helfer in src/renderer/core/dom.js (el, clear, icon)
 
     // Optional: Funktion zurückgeben, die beim Schließen aufräumt
     // (Timer stoppen, Event-Listener entfernen …).

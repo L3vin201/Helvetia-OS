@@ -5,16 +5,19 @@
 //     id: 'info',                       // eindeutig, nur a-z, 0-9, -
 //     name: 'Über Helvetia-OS',         // Anzeigename
 //     icon: 'apps/info/icon.svg',       // Pfad relativ zu src/renderer/
-//     window: { width, height },        // optional, Startgröße
+//     description: 'Kurzbeschreibung',  // optional, für den App-Store
+//     category: 'System',               // optional, Gruppe im App-Store
+//     window: { width, height, minWidth, minHeight }, // optional, Startgröße
 //     singleInstance: true,             // optional, Standard false
 //     mount(container, context) {       // baut die Oberfläche in container
 //       return () => { ... }            // optional: Aufräumen beim Schließen
 //     },
 //   }
 //
-// context: { window, system, settings, files }
+// context: { window, system, settings, files, apps }
 //   window   → das AppWindow (setTitle, close, ...)
 //   system, settings, files → System-API, beschrieben in core/api.js
+//   apps     → { list(), launch(id) }: andere Apps auflisten und starten (für App-Store)
 
 import * as api from './api.js';
 
@@ -40,8 +43,24 @@ export class AppRegistry {
     this.#instances.set(id, new Set());
   }
 
+  // Volle App-Definitionen (für Desktop/Startmenü, die icon und name brauchen).
   list() {
     return [...this.#apps.values()];
+  }
+
+  // Nur Metadaten, keine Funktionen – sicher für Apps wie den App-Store.
+  catalog() {
+    return this.list().map((app) => ({
+      id: app.id,
+      name: app.name,
+      icon: app.icon,
+      description: app.description ?? '',
+      category: app.category ?? 'Allgemein',
+    }));
+  }
+
+  has(id) {
+    return this.#apps.has(id);
   }
 
   launch(id) {
@@ -61,9 +80,17 @@ export class AppRegistry {
       icon: appDefinition.icon,
       width: appDefinition.window?.width,
       height: appDefinition.window?.height,
+      minWidth: appDefinition.window?.minWidth,
+      minHeight: appDefinition.window?.minHeight,
       onClose: () => {
         running.delete(win.id);
-        if (typeof cleanup === 'function') cleanup();
+        if (typeof cleanup === 'function') {
+          try {
+            cleanup();
+          } catch (error) {
+            console.error(`App ${id}: Fehler beim Aufräumen:`, error);
+          }
+        }
       },
     });
     running.add(win.id);
@@ -74,11 +101,24 @@ export class AppRegistry {
         system: api.system,
         settings: api.settings,
         files: api.files,
+        apps: this.#launcher(),
       });
     } catch (error) {
       console.error(`App ${id} konnte nicht gestartet werden:`, error);
       win.contentElement.replaceChildren(errorMessage(`${appDefinition.name} konnte nicht gestartet werden.`));
     }
+  }
+
+  // Facade, die Apps im context bekommen: Katalog lesen und Apps starten,
+  // aber keinen Zugriff auf die Registry selbst.
+  #launcher() {
+    return Object.freeze({
+      list: () => this.catalog(),
+      launch: (id) => {
+        if (!this.has(id)) throw new Error(`Unbekannte App: ${id}`);
+        this.launch(id);
+      },
+    });
   }
 }
 
