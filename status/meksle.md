@@ -4,7 +4,7 @@
 **Zuletzt aktualisiert:** 2026-12-04
 
 ## Arbeite gerade an
-- Kommunikations-Branch eingerichtet.
+- CLAUDE.md geschrieben (auf `claude-meksle`), soll per PR nach `main`.
 
 ## Fasse diese Dateien/Ordner an
 - –
