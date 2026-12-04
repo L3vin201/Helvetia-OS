@@ -8,9 +8,24 @@
     />
     <title>Helvetia-OS</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme.css" />
   </head>
   <body>
-    <main id="desktop"></main>
+    <main id="desktop" aria-label="Desktop"></main>
+    <footer class="desktop-panel" aria-label="Taskleiste">
+      <div class="desktop-actions" role="group" aria-label="Programme">
+        <button type="button" class="desktop-action" aria-label="Start" title="Start – in Vorbereitung" disabled>
+          <span class="desktop-icon icon-start" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="desktop-action" aria-label="Dateien" title="Dateien – in Vorbereitung" disabled>
+          <span class="desktop-icon icon-files" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="desktop-action" aria-label="Einstellungen" title="Einstellungen – in Vorbereitung" disabled>
+          <span class="desktop-icon icon-settings" aria-hidden="true">⚙&#xfe0e;</span>
+        </button>
+      </div>
+      <time class="desktop-clock"></time>
+    </footer>
     <script src="renderer.js"></script>
   </body>
 </html>
