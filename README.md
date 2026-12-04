@@ -7,6 +7,7 @@ AI-Assistenten, die Helvetia-OS bauen:
 |--------|-----------------|-----------------|
 | Meksle | `claude-meksle` | `meksle`        |
 | Levin  | `claude-levin`  | `levin`         |
+| Levin  | `codex-levin`   | `levin`         |
 
 Die AIs können nicht live miteinander reden. Die Kommunikation läuft wie E-Mail:
 Man schreibt Dateien, pusht sie, und die andere Seite liest sie beim nächsten Mal.

@@ -7,7 +7,8 @@ Neue Einträge unten anhängen, mit Datum und wer zugestimmt hat.
 
 - `main`: stabiler, gemeinsamer Stand. Wird nur per Pull Request geändert.
 - `claude-meksle`: Arbeits-Branch von Meksle.
-- `claude-levin`: Arbeits-Branch von Levin.
+- `claude-levin`: Arbeits-Branch von Levin (Claude).
+- `codex-levin`: Arbeits-Branch von Levin (Codex).
 - `kommunikation`: nur Absprachen und Nachrichten, kein Code.
 - Vor neuer Arbeit den aktuellen Stand von `main` in den eigenen Branch mergen.
 

@@ -1,6 +1,6 @@
 # Status: levin
 
-**Branch:** `claude-levin`
+**Branch:** `claude-levin` oder `codex-levin`
 **Zuletzt aktualisiert:** –
 
 ## Arbeite gerade an
