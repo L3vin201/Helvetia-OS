@@ -13,7 +13,7 @@ const app = {
   category: 'System',
   window: { width: 760, height: 520, minWidth: 460, minHeight: 320 },
 
-  mount(container, { files, window: win }) {
+  mount(container, { files, window: win, apps }) {
     container.classList.add('app-dateien');
 
     const state = { path: '', selected: null, history: [] };
@@ -142,17 +142,18 @@ const app = {
     async function openFile(entry) {
       try {
         const text = await files.readText(entry.path);
-        showViewer(entry.name, text);
+        showViewer(entry.name, text, entry.path);
       } catch (error) {
         if (error.code === 'ZU_GROSS') showError(new Error(`„${entry.name}“ ist zu groß zum Anzeigen (max. 5 MB).`));
         else showError(error);
       }
     }
 
-    function showViewer(name, text) {
+    function showViewer(name, text, pfad) {
       const overlay = el('div', { class: 'dateien-viewer' }, [
         el('div', { class: 'dateien-viewer-kopf' }, [
           el('span', { class: 'dateien-viewer-titel', text: name }),
+          el('button', { class: 'dateien-aktion', type: 'button', onclick: () => { overlay.remove(); apps.launch('editor', pfad); } }, ['Bearbeiten']),
           el('button', { class: 'dateien-viewer-schliessen', type: 'button', 'aria-label': 'Schließen', onclick: () => overlay.remove() }, ['×']),
         ]),
         el('pre', { class: 'dateien-viewer-inhalt', text }),

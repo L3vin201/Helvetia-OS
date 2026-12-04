@@ -1,6 +1,6 @@
 {
   "name": "helvetia-os",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Helvetia-OS – Desktop-Oberfläche auf Basis von Electron",
   "private": true,
   "main": "src/main/main.js",

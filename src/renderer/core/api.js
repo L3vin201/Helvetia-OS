@@ -9,7 +9,9 @@
 //   settings.get(key)             → wert
 //   settings.set(key, value)      → speichert (Typ muss zum Standardwert passen)
 //   settings.reset(key)           → zurück auf Standardwert
-//   settings.onChange(fn)         → fn({ key, value }) bei jeder Änderung (aus allen
+//   settings.onChange(fn)
+//
+//   windowState.get(appId) / windowState.set(appId, {left,top,width,height})         → fn({ key, value }) bei jeder Änderung (aus allen
 //                                   Fenstern), gibt eine Funktion zum Abmelden zurück
 //   Bekannte Einstellungen: src/main/services/settings-schema.js
 //
@@ -52,6 +54,11 @@ export const settings = Object.freeze({
   set: (key, value) => unwrap(bridge.settings.set(key, value)),
   reset: (key) => unwrap(bridge.settings.reset(key)),
   onChange: (callback) => bridge.settings.onChange(callback),
+});
+
+export const windowState = Object.freeze({
+  get: (appId) => unwrap(bridge.windowState.get(appId)),
+  set: (appId, geom) => unwrap(bridge.windowState.set(appId, geom)),
 });
 
 export const files = Object.freeze({

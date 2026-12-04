@@ -17,7 +17,8 @@
 // context: { window, system, settings, files, apps }
 //   window   → das AppWindow (setTitle, close, ...)
 //   system, settings, files → System-API, beschrieben in core/api.js
-//   apps     → { list(), launch(id) }: andere Apps auflisten und starten (für App-Store)
+//   apps     → { list(), launch(id, arg) }: andere Apps auflisten und starten
+//   launchArg → optionales Argument von apps.launch (z.B. ein Dateipfad für den Editor)
 
 import * as api from './api.js';
 
@@ -27,9 +28,17 @@ export class AppRegistry {
   #apps = new Map();
   #windowManager;
   #instances = new Map(); // app-id → Set von Fenster-ids
+  #rememberGeometry = true; // Einstellung fenster.positionMerken
 
   constructor(windowManager) {
     this.#windowManager = windowManager;
+    // Einstellung laden und auf Änderungen hören (Fehler sind unkritisch: Standard bleibt).
+    api.settings.get('fenster.positionMerken').then((value) => {
+      this.#rememberGeometry = value;
+    }).catch(() => {});
+    api.settings.onChange(({ key, value }) => {
+      if (key === 'fenster.positionMerken') this.#rememberGeometry = value;
+    });
   }
 
   register(appDefinition) {
@@ -63,7 +72,7 @@ export class AppRegistry {
     return this.#apps.has(id);
   }
 
-  launch(id) {
+  launch(id, arg = null) {
     const appDefinition = this.#apps.get(id);
     if (!appDefinition) throw new Error(`Unbekannte App: ${id}`);
 
@@ -82,6 +91,9 @@ export class AppRegistry {
       height: appDefinition.window?.height,
       minWidth: appDefinition.window?.minWidth,
       minHeight: appDefinition.window?.minHeight,
+      onGeometryChange: (geom) => {
+        if (this.#rememberGeometry) api.windowState.set(id, geom).catch(() => {});
+      },
       onClose: () => {
         running.delete(win.id);
         if (typeof cleanup === 'function') {
@@ -95,6 +107,13 @@ export class AppRegistry {
     });
     running.add(win.id);
 
+    // Zuletzt gemerkte Größe/Position anwenden (asynchron, Standard bleibt bis dahin).
+    if (this.#rememberGeometry) {
+      api.windowState.get(id).then((geom) => {
+        if (geom && this.#instances.get(id)?.has(win.id)) this.#windowManager.applySavedGeometry(win, geom);
+      }).catch(() => {});
+    }
+
     try {
       cleanup = appDefinition.mount(win.contentElement, {
         window: win,
@@ -102,6 +121,7 @@ export class AppRegistry {
         settings: api.settings,
         files: api.files,
         apps: this.#launcher(),
+        launchArg: arg,
       });
     } catch (error) {
       console.error(`App ${id} konnte nicht gestartet werden:`, error);
@@ -114,9 +134,9 @@ export class AppRegistry {
   #launcher() {
     return Object.freeze({
       list: () => this.catalog(),
-      launch: (id) => {
+      launch: (id, arg = null) => {
         if (!this.has(id)) throw new Error(`Unbekannte App: ${id}`);
-        this.launch(id);
+        this.launch(id, arg);
       },
     });
   }
