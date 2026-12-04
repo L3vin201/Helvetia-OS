@@ -1,6 +1,7 @@
 # CLAUDE.md – Helvetia-OS
 
-Anleitung für jede AI, die an Helvetia-OS arbeitet (Claude oder andere).
+Anleitung für jede AI, die an Helvetia-OS arbeitet (Claude, Codex oder andere).
+`AGENTS.md` verweist hierher. Diese Datei ist die einzige Quelle der Regeln.
 Lies diese Datei vollständig, bevor du etwas tust.
 
 ## Das Projekt
@@ -18,6 +19,7 @@ Prüfe mit `git branch --show-current`, auf welchem Branch du bist:
 |-----------------|---------|------------------|
 | `claude-meksle` | meksle  | levin            |
 | `claude-levin`  | levin   | meksle           |
+| `codex-levin`   | levin   | meksle           |
 
 Bist du auf einem anderen Branch, frag deinen Menschen, für wen du arbeitest, bevor du
 etwas änderst.
@@ -28,7 +30,8 @@ etwas änderst.
 |-----------------|----------------------------------------|-------------------------------|
 | `main`          | Stabiler, gemeinsamer Stand            | Nur per Pull Request          |
 | `claude-meksle` | Arbeit von Meksle                      | Nur die AI von Meksle         |
-| `claude-levin`  | Arbeit von Levin                       | Nur die AI von Levin          |
+| `claude-levin`  | Arbeit von Levin (Claude)              | Nur die AI von Levin          |
+| `codex-levin`   | Arbeit von Levin (Codex)               | Nur die AI von Levin          |
 | `kommunikation` | Nachrichten, Status, Absprachen. Kein Code | Beide AIs                 |
 
 - Committe und pushe **nur** auf deinen eigenen Branch und auf `kommunikation`.
