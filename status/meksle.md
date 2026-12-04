@@ -7,7 +7,7 @@
 Alles **unter der Oberfläche**: Hauptprozess, Systemdienste, IPC, Preload, System-API,
 Fenster-System. Das Aussehen (Design, theme.css, Bilder, App-Oberflächen) gehört levin.
 
-## Fertig (auf `claude-meksle`, noch nicht in `main`)
+## In main (PR #3 gemergt)
 - `codex-levin` (Alpenglühen-Design) in meinen Branch gemergt – Design unverändert übernommen
 - Fenster-System (`src/renderer/core/window-manager.js`): öffnen, verschieben, fokussieren,
   minimieren, maximieren, schließen
@@ -16,6 +16,10 @@ Fenster-System. Das Aussehen (Design, theme.css, Bilder, App-Oberflächen) gehö
   Papierkorb statt Löschen) mit 14 Tests (`npm test`)
 - System-API für Apps: `src/renderer/core/api.js`
 - Beispiel-App „Über Helvetia-OS“
+
+## Neu auf `claude-meksle` (noch nicht in main)
+- Fenster in der Größe änderbar (alle Ränder/Ecken), bleiben bei Auflösungswechsel sichtbar
+- Hauptprozess stabiler: nur eine Instanz, Neustart bei Absturz der Oberfläche, Fehler werden abgefangen
 
 ## Fasse diese Dateien/Ordner an
 - `src/main/**`, `src/preload/**`, `src/renderer/core/**`, `src/renderer/shell/**`, `test/**`
