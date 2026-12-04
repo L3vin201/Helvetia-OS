@@ -5,7 +5,7 @@
 
 ## Arbeite gerade an
 
-- Phase 0, Teil B: Der Start in der Debian-VM steht zur Prüfung an.
+- Phase 0, Teil B: Prüfung in der Debian-VM mit grafischer Sitzung steht aus.
 
 ## Fasse diese Dateien/Ordner an
 
@@ -13,9 +13,11 @@
 
 ## Fertig
 
-- Alpenglühen-Desktop mit Alpen-Wallpaper, schwebender Taskleiste, Uhr und drei Platzhalter-Buttons auf `codex-levin` (`1a94d5a`).
-- In Cloud-Electron bei 1280 und 360 px Fensterbreite geprüft. Den Wechsel von 23:59 auf 00:00 separat geprüft.
+- Alpenglühen-Desktop mit Wallpaper, Taskleiste und Uhr (`1a94d5a`).
+- Admin-Demo-Anmeldung mit Uhr und Datum, Fehlermeldung und Übergang zum Desktop (`0885dc7`).
+- Alle 14 Systemtests bestanden. Login und Startmenü in Cloud-Electron geprüft, Login-Layout bei 360 und 1280 px getestet.
 
 ## Warte auf
 
-- Ergebnis des Tests in der Debian-VM mit grafischer Sitzung.
+- Ergebnis des Tests in der Debian-VM.
+- Der installierte Cloud-Browser blockiert lokale Datei-URLs. Der ZIP-Browserweg bleibt separat zu prüfen.
