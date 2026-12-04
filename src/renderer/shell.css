@@ -1,0 +1,257 @@
+/* Shell: Fenster, Startmenü und Fensterliste.
+   Baut auf dem Design aus theme.css auf (Farben, Glas-Optik, runde Formen)
+   und verwendet dessen Variablen. */
+
+:root {
+  --window-background: rgb(24 28 39 / 94%);
+  --window-titlebar: rgb(255 255 255 / 4%);
+  --window-radius: 1rem;
+  --hover-background: rgb(255 255 255 / 10%);
+  --accent: #ff8a5c; /* Alpenglühen-Orange aus dem Hintergrundbild */
+  /* Platz, den die schwebende Taskleiste unten braucht (Höhe + Abstand). */
+  --panel-reserved: calc(3.1rem + 2 * clamp(0.75rem, 3vh, 1.5rem));
+}
+
+/* Das hidden-Attribut muss immer gewinnen, auch gegen display: flex/grid. */
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Ebenen ---------- */
+#desktop {
+  position: relative;
+}
+
+#window-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0; /* eigener Stapelkontext: Fenster liegen nie über der Taskleiste */
+  pointer-events: none;
+}
+
+.desktop-panel {
+  z-index: 1;
+}
+
+/* ---------- Taskleisten-Knöpfe (ergänzt theme.css) ---------- */
+.desktop-action:not(:disabled) {
+  cursor: pointer;
+}
+
+.desktop-action:not(:disabled):hover,
+.desktop-action[aria-expanded='true'] {
+  background: var(--hover-background);
+  opacity: 1;
+}
+
+.desktop-action:focus-visible,
+.start-menu-entry:focus-visible,
+.window-controls button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Fensterliste ---------- */
+.desktop-windows {
+  display: flex;
+  flex: 1;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 0 0 0.5rem;
+  border-inline-start: 1px solid var(--panel-border);
+  list-style: none;
+  overflow: hidden;
+}
+
+.desktop-windows:empty {
+  border-inline-start: 0;
+}
+
+.desktop-window {
+  position: relative;
+}
+
+.desktop-window img {
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+}
+
+/* Punkt unter dem Symbol: offenes Fenster. Länglich und orange: aktives Fenster. */
+.desktop-window::after {
+  position: absolute;
+  inset-block-end: 0.1rem;
+  inline-size: 0.25rem;
+  block-size: 0.25rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.6;
+  content: '';
+}
+
+.desktop-window.is-active::after {
+  inline-size: 0.9rem;
+  background: var(--accent);
+  opacity: 1;
+}
+
+.desktop-window.is-minimized {
+  opacity: 0.55;
+}
+
+/* ---------- Startmenü ---------- */
+.start-menu {
+  position: absolute;
+  inset-block-end: calc(100% + 0.6rem);
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-inline-size: 16rem;
+  padding: 0.4rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 1.25rem;
+  background: var(--panel-background);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 0.4rem 1.75rem rgb(0 0 0 / 32%), inset 0 1px rgb(255 255 255 / 6%);
+}
+
+.start-menu-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.start-menu-entry:hover {
+  background: var(--hover-background);
+}
+
+.start-menu-entry img {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+}
+
+/* ---------- Fenster ---------- */
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 240px;
+  min-block-size: 140px;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--window-radius);
+  background: var(--window-background);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 0.8rem 2.5rem rgb(0 0 0 / 45%), inset 0 1px rgb(255 255 255 / 6%);
+  color: var(--panel-text);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.window:not(.is-focused) {
+  box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 30%);
+}
+
+.window.is-maximized {
+  inset: 0 0 var(--panel-reserved) 0 !important;
+  inline-size: auto !important;
+  block-size: auto !important;
+  border-radius: 0 0 var(--window-radius) var(--window-radius);
+}
+
+.window-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  block-size: 2.6rem;
+  padding: 0 0.4rem 0 0.9rem;
+  background: var(--window-titlebar);
+  border-block-end: 1px solid var(--panel-border);
+  cursor: grab;
+  user-select: none;
+}
+
+.window.is-dragging .window-titlebar {
+  cursor: grabbing;
+}
+
+.window-icon {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}
+
+.window-title {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.window:not(.is-focused) .window-title {
+  opacity: 0.6;
+}
+
+.window-controls {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.window-controls button {
+  display: grid;
+  place-items: center;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: 1rem / 1 system-ui, sans-serif;
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.window-controls button:hover {
+  background: var(--hover-background);
+  opacity: 1;
+}
+
+.window-controls .window-close:hover {
+  background: #d93a2b;
+  color: #fff;
+}
+
+.window-content {
+  flex: 1;
+  overflow: auto;
+  padding: 1rem 1.1rem;
+  user-select: text;
+}
+
+.app-error {
+  color: var(--accent);
+}
+
+/* ---------- App: Über Helvetia-OS ---------- */
+.app-info h1 {
+  margin-block-end: 0.8rem;
+  font-size: 1.4rem;
+}
+
+.app-info dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+}
+
+.app-info dt {
+  opacity: 0.65;
+}

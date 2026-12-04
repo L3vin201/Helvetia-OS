@@ -8,9 +8,30 @@
     />
     <title>Helvetia-OS</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="shell.css" />
   </head>
   <body>
-    <main id="desktop"></main>
+    <main id="desktop" aria-label="Desktop">
+      <div id="window-layer"></div>
+    </main>
+    <footer class="desktop-panel" aria-label="Taskleiste">
+      <div class="desktop-actions" role="group" aria-label="Programme">
+        <button type="button" class="desktop-action" id="start-button" aria-label="Start" title="Start" aria-haspopup="menu" aria-expanded="false">
+          <span class="desktop-icon icon-start" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="desktop-action" aria-label="Dateien" title="Dateien – in Vorbereitung" disabled>
+          <span class="desktop-icon icon-files" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="desktop-action" aria-label="Einstellungen" title="Einstellungen – in Vorbereitung" disabled>
+          <span class="desktop-icon icon-settings" aria-hidden="true">⚙&#xfe0e;</span>
+        </button>
+      </div>
+      <ul class="desktop-windows" aria-label="Offene Fenster"></ul>
+      <time class="desktop-clock"></time>
+      <nav id="start-menu" class="start-menu" role="menu" aria-label="Programme" hidden></nav>
+    </footer>
     <script src="renderer.js"></script>
+    <script type="module" src="shell/main.js"></script>
   </body>
 </html>
