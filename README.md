@@ -1,0 +1,17 @@
+# Helvetia-OS
+
+Ein eigenes Betriebssystem – entwickelt von Meksle und Levin.
+
+## Branches
+
+| Branch          | Zweck                                  |
+|-----------------|----------------------------------------|
+| `main`          | Stabiler Stand – hier wird zusammengeführt |
+| `claude-levin`  | Arbeits-Branch von Levin               |
+| `claude-meksle` | Arbeits-Branch von Meksle              |
+
+## Workflow
+
+1. Jeder arbeitet auf seinem eigenen Branch.
+2. Fertige Änderungen werden per Pull Request in `main` gemergt.
+3. Vor dem Weiterarbeiten den aktuellen Stand von `main` in den eigenen Branch holen.
