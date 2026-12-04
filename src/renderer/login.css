@@ -1,0 +1,208 @@
+.login-screen {
+  --login-ink: #fff5ef;
+  --login-muted: #dbccc9;
+  --login-accent: #ffb694;
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  overflow: auto;
+  border: 0;
+  background:
+    linear-gradient(110deg, rgb(18 15 29 / 48%), rgb(24 18 33 / 14%) 48%, rgb(12 13 23 / 54%)),
+    linear-gradient(0deg, rgb(7 12 22 / 78%), transparent 62%),
+    var(--desktop-background) url("assets/alpengluehen.webp") center / cover no-repeat;
+  color: var(--login-ink);
+}
+
+.login-screen::backdrop {
+  background: #141322;
+}
+
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 23rem);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  min-block-size: 100%;
+  max-inline-size: 92rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 4rem) clamp(1.5rem, 8vw, 8rem);
+}
+
+.login-brand {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  color: var(--login-ink);
+  font-size: 1.1rem;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.login-brand-suffix {
+  margin-inline-start: 0.18em;
+  color: var(--login-accent);
+}
+
+.login-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  margin-inline-end: 0.65rem;
+  border: 1px solid rgb(255 245 239 / 45%);
+  border-radius: 0.55rem;
+  background: rgb(28 21 35 / 45%);
+}
+
+.login-mark::before {
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+  background: var(--login-accent);
+  clip-path: polygon(37% 0, 63% 0, 63% 37%, 100% 37%, 100% 63%, 63% 63%, 63% 100%, 37% 100%, 37% 63%, 0 63%, 0 37%, 37% 37%);
+  content: "";
+}
+
+.login-time {
+  align-self: end;
+  padding-block-end: clamp(1.25rem, 4vh, 3rem);
+  text-shadow: 0 0.2rem 1.5rem rgb(8 10 20 / 50%);
+}
+
+.login-clock {
+  display: block;
+  font-size: clamp(4.25rem, 11vw, 10rem);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.085em;
+  line-height: 0.95;
+}
+
+.login-date {
+  margin-block-start: 1rem;
+  color: var(--login-muted);
+  font-size: clamp(0.9rem, 1.6vw, 1.2rem);
+}
+
+.login-card {
+  display: grid;
+  justify-items: start;
+  inline-size: 100%;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border: 1px solid rgb(255 235 227 / 22%);
+  border-radius: 1.5rem;
+  background: linear-gradient(150deg, rgb(44 32 48 / 91%), rgb(18 19 31 / 89%));
+  box-shadow: 0 1.5rem 5rem rgb(8 9 18 / 46%), inset 0 1px rgb(255 255 255 / 9%);
+  backdrop-filter: blur(22px);
+}
+
+.login-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  margin-block-end: 1rem;
+  border: 1px solid rgb(255 183 145 / 55%);
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #895162, #4c3140);
+  color: #fff4eb;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.login-card h1 {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-weight: 640;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.login-mode {
+  margin-block: 0.4rem 1.65rem;
+  color: var(--login-muted);
+  font-size: 0.9rem;
+}
+
+.login-card label {
+  margin-block-end: 0.55rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.login-card input,
+.login-submit {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  border-radius: 0.65rem;
+  font: inherit;
+}
+
+.login-card input {
+  padding-inline: 0.85rem;
+  border: 1px solid rgb(255 239 233 / 24%);
+  background: rgb(10 11 23 / 45%);
+  color: var(--login-ink);
+}
+
+.login-card input::placeholder {
+  color: #c4b4ba;
+}
+
+.login-card input[aria-invalid="true"] {
+  border-color: #ff9f9f;
+}
+
+.login-card input:focus-visible,
+.login-submit:focus-visible {
+  outline: 2px solid var(--login-accent);
+  outline-offset: 3px;
+}
+
+.login-error {
+  min-block-size: 1.8rem;
+  padding-block-start: 0.3rem;
+  color: #ffc0bb;
+  font-size: 0.8rem;
+}
+
+.login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 0.95rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  background: linear-gradient(110deg, #ffbd9d, #f09a79);
+  color: #271524;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.login-submit:hover {
+  background: #ffccae;
+}
+
+@media (max-width: 48rem) {
+  .login-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 1.65rem;
+    padding: 1.25rem;
+  }
+
+  .login-time {
+    justify-self: center;
+    padding-block-end: 0;
+    text-align: center;
+  }
+
+  .login-card {
+    justify-self: center;
+    align-self: start;
+    max-inline-size: 23rem;
+  }
+}
