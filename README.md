@@ -76,6 +76,11 @@ Versionen aus `package-lock.json`.
 | Schwarzes oder leeres Fenster, GPU-Fehler im Terminal | `npm run start:vm` (startet ohne Grafikbeschleunigung) |
 | Fehler `The SUID sandbox helper binary was found, but is not configured correctly` | `sudo chown root node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 node_modules/electron/dist/chrome-sandbox` |
 
+> **Wichtig:** Helvetia-OS ist eine **Electron-App**. `index.html` **nicht** direkt
+> im Browser öffnen – der Browser blockiert dann die Oberfläche (ES-Module über
+> `file://`), und Startmenü, App-Store und Explorer erscheinen nicht. Immer mit
+> `npm start` starten (vorher einmal `npm ci`).
+
 ## Befehle
 
 | Befehl | Was er macht |

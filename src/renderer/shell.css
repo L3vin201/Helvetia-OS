@@ -723,3 +723,45 @@
   text-align: center;
   opacity: 0.6;
 }
+
+/* ---------- Hinweis, wenn die Oberfläche nicht geladen wurde ---------- */
+.start-hinweis {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: #1b1b30;
+  color: #f8f5f5;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+}
+
+.start-hinweis h1 {
+  font-size: 1.4rem;
+  max-inline-size: 32rem;
+}
+
+.start-hinweis p {
+  max-inline-size: 32rem;
+  opacity: 0.85;
+  line-height: 1.5;
+}
+
+.start-hinweis-code {
+  padding: 0.8rem 1.2rem;
+  border-radius: 0.6rem;
+  background: rgb(0 0 0 / 35%);
+  font-family: ui-monospace, 'DejaVu Sans Mono', monospace;
+  white-space: pre-line;
+  opacity: 1;
+}
+
+.start-hinweis-klein {
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
