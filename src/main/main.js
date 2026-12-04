@@ -1,6 +1,7 @@
 // Hauptprozess: startet die App und öffnet das Hauptfenster.
 const { app, BrowserWindow } = require('electron');
 const path = require('node:path');
+const { registerSystemHandlers } = require('./ipc/system');
 
 function createMainWindow() {
   const win = new BrowserWindow({
@@ -25,6 +26,7 @@ function createMainWindow() {
 }
 
 app.whenReady().then(() => {
+  registerSystemHandlers();
   createMainWindow();
 
   app.on('activate', () => {

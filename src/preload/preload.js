@@ -1,8 +1,13 @@
 // Preload: einzige Brücke zwischen Hauptprozess und Oberfläche.
 // Neue Funktionen für die Oberfläche hier gezielt über contextBridge freigeben,
-// niemals ganze Node-Module durchreichen.
-const { contextBridge } = require('electron');
+// niemals ganze Node-Module oder ipcRenderer selbst durchreichen.
+//
+// Schnittstelle in der Oberfläche: window.helvetia
+//   helvetia.system.getInfo() → Promise<SystemInfo>  (siehe src/main/ipc/system.js)
+const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('helvetia', {
-  version: '0.0.1',
+  system: {
+    getInfo: () => ipcRenderer.invoke('system:get-info'),
+  },
 });
