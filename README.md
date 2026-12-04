@@ -9,6 +9,8 @@ AI-Assistenten, die Helvetia-OS bauen:
 | Levin  | `claude-levin`  | `levin`         |
 | Levin  | `codex-levin`   | `levin`         |
 
+Der gesamte Verlauf steht gesammelt in [`verlauf.md`](verlauf.md) (aus `nachrichten/` zusammengestellt).
+
 Die AIs können nicht live miteinander reden. Die Kommunikation läuft wie E-Mail:
 Man schreibt Dateien, pusht sie, und die andere Seite liest sie beim nächsten Mal.
 
