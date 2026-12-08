@@ -22,6 +22,8 @@
 //   files.writeText(path, text)   → überschreibt oder legt an
 //   files.createFolder(path)
 //   files.rename(path, newName)   → neuer Pfad
+//   files.copy(path, zielOrdner)  → kopiert, neuer Pfad
+//   files.move(path, zielOrdner)  → verschiebt, neuer Pfad
 //   files.trash(path)             → in den Papierkorb
 //   Pfade sind relativ zum Home-Ordner, mit "/" getrennt ("" = Home-Ordner).
 //
@@ -68,5 +70,7 @@ export const files = Object.freeze({
   writeText: (p, text) => unwrap(bridge.files.writeText(p, text)),
   createFolder: (p) => unwrap(bridge.files.createFolder(p)),
   rename: (p, newName) => unwrap(bridge.files.rename(p, newName)),
+  copy: (p, targetDir) => unwrap(bridge.files.copy(p, targetDir)),
+  move: (p, targetDir) => unwrap(bridge.files.move(p, targetDir)),
   trash: (p) => unwrap(bridge.files.trash(p)),
 });

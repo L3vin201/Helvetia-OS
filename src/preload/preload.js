@@ -50,6 +50,8 @@ contextBridge.exposeInMainWorld('helvetia', {
     writeText: (p, text) => call('files:write-text', p, text),
     createFolder: (p) => call('files:create-folder', p),
     rename: (p, newName) => call('files:rename', p, newName),
+    copy: (p, targetDir) => call('files:copy', p, targetDir),
+    move: (p, targetDir) => call('files:move', p, targetDir),
     trash: (p) => call('files:trash', p),
   },
 });
