@@ -29,6 +29,7 @@ export class AppRegistry {
   #windowManager;
   #instances = new Map(); // app-id → Set von Fenster-ids
   #rememberGeometry = true; // Einstellung fenster.positionMerken
+  #onOpenAppsChange = null; // Callback, wenn sich die Menge offener Apps ändert
 
   constructor(windowManager) {
     this.#windowManager = windowManager;
@@ -72,6 +73,27 @@ export class AppRegistry {
     return this.#apps.has(id);
   }
 
+  // Ids aller Apps, von denen gerade mindestens ein Fenster offen ist.
+  openAppIds() {
+    return [...this.#instances].filter(([, windows]) => windows.size > 0).map(([id]) => id);
+  }
+
+  // Callback, der aufgerufen wird, sobald sich die Menge offener Apps ändert
+  // (zum Merken der Sitzung). Nur einer; erneutes Setzen ersetzt den vorigen.
+  set onOpenAppsChange(callback) {
+    this.#onOpenAppsChange = typeof callback === 'function' ? callback : null;
+  }
+
+  #notifyOpenApps() {
+    if (this.#onOpenAppsChange) {
+      try {
+        this.#onOpenAppsChange(this.openAppIds());
+      } catch (error) {
+        console.error('Fehler beim Melden offener Apps:', error);
+      }
+    }
+  }
+
   launch(id, arg = null) {
     const appDefinition = this.#apps.get(id);
     if (!appDefinition) throw new Error(`Unbekannte App: ${id}`);
@@ -96,6 +118,7 @@ export class AppRegistry {
       },
       onClose: () => {
         running.delete(win.id);
+        this.#notifyOpenApps();
         if (typeof cleanup === 'function') {
           try {
             cleanup();
@@ -106,6 +129,7 @@ export class AppRegistry {
       },
     });
     running.add(win.id);
+    this.#notifyOpenApps();
 
     // Zuletzt gemerkte Größe/Position anwenden (asynchron, Standard bleibt bis dahin).
     if (this.#rememberGeometry) {

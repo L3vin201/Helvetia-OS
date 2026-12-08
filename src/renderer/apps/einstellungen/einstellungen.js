@@ -15,6 +15,11 @@ const SCHALTER = [
     titel: 'Fenster-Effekte',
     text: 'Sanfte Ein- und Ausblendung beim Öffnen von Fenstern.',
   },
+  {
+    key: 'sitzung.appsMerken',
+    titel: 'Sitzung merken',
+    text: 'Zuletzt geöffnete Apps werden beim nächsten Start wieder geöffnet.',
+  },
 ];
 
 const app = {
