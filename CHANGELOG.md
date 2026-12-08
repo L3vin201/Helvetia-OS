@@ -8,6 +8,7 @@ Eine erste benutzbare Desktop-Oberfläche.
 
 ### Oberfläche
 - Desktop mit Alpenglühen-Design und schwebender Taskleiste
+- Große Uhr mit Datum auf dem Desktop (im Himmel über den Bergen, abschaltbar, optional mit Sekunden)
 - Anmeldebildschirm (Demo)
 - Startmenü und Liste der offenen Fenster in der Taskleiste
 - Taskleisten-Knöpfe für Dateien und Einstellungen
