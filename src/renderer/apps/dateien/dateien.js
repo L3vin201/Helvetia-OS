@@ -9,14 +9,15 @@ const app = {
   id: 'dateien',
   name: 'Dateien',
   icon: 'apps/dateien/icon.svg',
-  description: 'Ordner und Dateien im persönlichen Ordner durchsuchen, anlegen, umbenennen und löschen.',
+  description: 'Ordner und Dateien im persönlichen Ordner durchsuchen, anlegen, kopieren, verschieben, umbenennen und löschen.',
   category: 'System',
   window: { width: 760, height: 520, minWidth: 460, minHeight: 320 },
 
   mount(container, { files, window: win, apps }) {
     container.classList.add('app-dateien');
 
-    const state = { path: '', selected: null, history: [] };
+    // clipboard: null oder { entry, mode: 'copy' | 'cut' } – gemerkt zum Einfügen.
+    const state = { path: '', selected: null, history: [], clipboard: null };
 
     const crumbBar = el('nav', { class: 'dateien-pfad', 'aria-label': 'Pfad' });
     const message = el('div', { class: 'dateien-meldung', hidden: true, role: 'status' });
@@ -31,14 +32,27 @@ const app = {
     const upBtn = toolButton('↑', 'Übergeordneter Ordner', () => goUp());
     const reloadBtn = toolButton('⟳', 'Aktualisieren', () => render());
     const newFolderBtn = el('button', { class: 'dateien-aktion', type: 'button', onclick: () => createFolder() }, ['Neuer Ordner']);
+    const copyBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, onclick: () => clipSelected('copy') }, ['Kopieren']);
+    const cutBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, onclick: () => clipSelected('cut') }, ['Ausschneiden']);
+    const pasteBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, onclick: () => pasteHere() }, ['Einfügen']);
     const renameBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, onclick: () => renameSelected() }, ['Umbenennen']);
-    const trashBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, onclick: () => trashSelected() }, ['In den Papierkorb']);
+    const trashBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, title: 'In den Papierkorb', onclick: () => trashSelected() }, ['Papierkorb']);
 
     const toolbar = el('div', { class: 'dateien-werkzeugleiste' }, [
-      backBtn, upBtn, reloadBtn, crumbBar, el('div', { class: 'dateien-abstand' }), newFolderBtn, renameBtn, trashBtn,
+      backBtn, upBtn, reloadBtn, crumbBar,
+      newFolderBtn, copyBtn, cutBtn, pasteBtn, renameBtn, trashBtn,
     ]);
 
     container.append(toolbar, message, listHead, list);
+
+    // Tastenkürzel nur innerhalb der Liste (damit Textauswahl im Betrachter frei bleibt).
+    list.addEventListener('keydown', (event) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      const key = event.key.toLowerCase();
+      if (key === 'c' && state.selected) { event.preventDefault(); clipSelected('copy'); }
+      else if (key === 'x' && state.selected) { event.preventDefault(); clipSelected('cut'); }
+      else if (key === 'v' && state.clipboard) { event.preventDefault(); pasteHere(); }
+    });
 
     function showError(error) {
       message.hidden = false;
@@ -55,7 +69,49 @@ const app = {
       state.selected = entry;
       renameBtn.disabled = !entry;
       trashBtn.disabled = !entry;
+      copyBtn.disabled = !entry;
+      cutBtn.disabled = !entry;
       for (const row of list.children) row.classList.toggle('ist-gewählt', row.dataset.path === entry?.path);
+    }
+
+    // „Einfügen“ ist möglich, sobald etwas in der Zwischenablage liegt.
+    function updatePaste() {
+      const clip = state.clipboard;
+      pasteBtn.disabled = !clip;
+      pasteBtn.title = clip ? `„${clip.entry.name}“ hier einfügen` : '';
+    }
+
+    function clipSelected(mode) {
+      if (!state.selected) return;
+      state.clipboard = { entry: state.selected, mode };
+      updatePaste();
+      // Ausgeschnittene Einträge im aktuellen Ordner blasser zeigen.
+      for (const row of list.children) {
+        row.classList.toggle('ist-ausgeschnitten', mode === 'cut' && row.dataset.path === state.selected.path);
+      }
+    }
+
+    async function pasteHere() {
+      const clip = state.clipboard;
+      if (!clip) return;
+      try {
+        if (clip.mode === 'cut') {
+          await files.move(clip.entry.path, state.path);
+          state.clipboard = null; // Verschieben nur einmal.
+          updatePaste();
+        } else {
+          await files.copy(clip.entry.path, state.path);
+        }
+        render();
+      } catch (error) {
+        if (error.code === 'EXISTIERT_BEREITS') {
+          showError(new Error(`„${clip.entry.name}“ gibt es in diesem Ordner schon.`));
+        } else if (error.code === 'UNGUELTIGER_PFAD') {
+          showError(new Error('Ein Ordner lässt sich nicht in sich selbst einfügen.'));
+        } else {
+          showError(error);
+        }
+      }
     }
 
     function navigateTo(path, remember = true) {
@@ -90,6 +146,7 @@ const app = {
     async function render() {
       clearMessage();
       setSelection(null);
+      updatePaste();
       renderCrumbs();
       upBtn.disabled = state.path === '';
       backBtn.disabled = state.history.length === 0;
@@ -114,8 +171,9 @@ const app = {
     }
 
     function renderRow(entry) {
+      const cut = state.clipboard?.mode === 'cut' && state.clipboard.entry.path === entry.path;
       const row = el('li', {
-        class: `dateien-eintrag ist-${entry.type}`,
+        class: `dateien-eintrag ist-${entry.type}${cut ? ' ist-ausgeschnitten' : ''}`,
         dataset: { path: entry.path },
         tabindex: '0',
         onclick: () => setSelection(entry),
