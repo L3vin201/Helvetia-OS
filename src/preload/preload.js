@@ -43,6 +43,10 @@ contextBridge.exposeInMainWorld('helvetia', {
     get: (appId) => call('window-state:get', appId),
     set: (appId, geom) => call('window-state:set', appId, geom),
   },
+  session: {
+    getOpenApps: () => call('session:get-open-apps'),
+    setOpenApps: (ids) => call('session:set-open-apps', ids),
+  },
   files: {
     list: (dir) => call('files:list', dir),
     stat: (p) => call('files:stat', p),

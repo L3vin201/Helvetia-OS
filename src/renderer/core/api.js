@@ -11,9 +11,13 @@
 //   settings.reset(key)           → zurück auf Standardwert
 //   settings.onChange(fn)
 //
-//   windowState.get(appId) / windowState.set(appId, {left,top,width,height})         → fn({ key, value }) bei jeder Änderung (aus allen
+//   settings.onChange(fn)         → fn({ key, value }) bei jeder Änderung (aus allen
 //                                   Fenstern), gibt eine Funktion zum Abmelden zurück
 //   Bekannte Einstellungen: src/main/services/settings-schema.js
+//
+//   windowState.get(appId) / windowState.set(appId, {left,top,width,height})
+//   session.getOpenApps()         → string[] (zuletzt offene App-ids)
+//   session.setOpenApps(ids)      → merkt die offenen Apps für den nächsten Start
 //
 //   files.list(dir = '')          → [{ name, path, type, size, modified, hidden }]
 //                                   type: 'folder' | 'file' | 'other'
@@ -61,6 +65,11 @@ export const settings = Object.freeze({
 export const windowState = Object.freeze({
   get: (appId) => unwrap(bridge.windowState.get(appId)),
   set: (appId, geom) => unwrap(bridge.windowState.set(appId, geom)),
+});
+
+export const session = Object.freeze({
+  getOpenApps: () => unwrap(bridge.session.getOpenApps()),
+  setOpenApps: (ids) => unwrap(bridge.session.setOpenApps(ids)),
 });
 
 export const files = Object.freeze({
