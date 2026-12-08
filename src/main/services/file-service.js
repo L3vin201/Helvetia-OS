@@ -16,6 +16,7 @@
 //   rename(p, newName)         → benennt im selben Ordner um, gibt neuen Pfad zurück
 //   copy(p, zielOrdner)        → kopiert nach zielOrdner (rekursiv), gibt neuen Pfad zurück
 //   move(p, zielOrdner)        → verschiebt nach zielOrdner, gibt neuen Pfad zurück
+//   search(text, dir, {limit}) → [Eintrag, …]: rekursive Namenssuche ab dir
 //   trash(p)                   → in den Papierkorb (nicht endgültig löschen)
 //
 // Fehler: ServiceError mit code UNGUELTIGER_PFAD, NICHT_GEFUNDEN, EXISTIERT_BEREITS,
@@ -28,6 +29,8 @@ const { ServiceError } = require('./service-error');
 
 const MAX_TEXT_BYTES = 5 * 1024 * 1024;
 const INVALID_NAME = /[/\\\0]/;
+const MAX_SEARCH_RESULTS = 500; // Obergrenze für Treffer der Suche.
+const MAX_VISITED = 20_000; // Obergrenze für durchsuchte Einträge (Schutz vor Riesenbäumen).
 
 class FileService {
   #root;
@@ -144,6 +147,51 @@ class FileService {
       await wrapFs(() => fs.rm(source, { recursive: true, force: true }), p);
     }
     return targetRelative;
+  }
+
+  // Durchsucht einen Ordner (und alle Unterordner) nach Namen, die den Suchtext
+  // enthalten (Groß-/Kleinschreibung egal). Versteckte Einträge und symbolische
+  // Links werden übersprungen. Begrenzt auf `limit` Treffer und MAX_VISITED Einträge.
+  async search(query, dir = '', options = {}) {
+    const term = typeof query === 'string' ? query.trim().toLowerCase() : '';
+    if (term === '') return [];
+    const limit = Number.isInteger(options.limit) && options.limit > 0 ? Math.min(options.limit, MAX_SEARCH_RESULTS) : 200;
+
+    const startAbs = await this.#resolveExisting(dir);
+    const startInfo = await this.#statAbsolute(startAbs, dir);
+    if (startInfo.type !== 'folder') throw new ServiceError('KEIN_ORDNER', `Kein Ordner: ${dir}`);
+
+    const results = [];
+    let visited = 0;
+    const queue = [normalizeRelative(dir)];
+    while (queue.length && results.length < limit && visited < MAX_VISITED) {
+      const current = queue.shift();
+      let entries;
+      try {
+        entries = await fs.readdir(this.#resolveLexical(current), { withFileTypes: true });
+      } catch {
+        continue; // z.B. keine Rechte: Ordner überspringen
+      }
+      for (const entry of entries) {
+        if (results.length >= limit) break;
+        visited += 1;
+        if (entry.name.startsWith('.') || entry.isSymbolicLink()) continue; // versteckt / Link (Schleifen)
+        const relative = joinRelative(current, entry.name);
+        if (entry.name.toLowerCase().includes(term)) {
+          try {
+            results.push(await this.#statAbsolute(this.#resolveLexical(relative), relative));
+          } catch {
+            // Eintrag verschwunden o.ä.: auslassen
+          }
+        }
+        if (entry.isDirectory()) queue.push(relative);
+      }
+    }
+
+    const collator = new Intl.Collator('de-CH', { numeric: true, sensitivity: 'base' });
+    return results.sort((a, b) =>
+      a.type === b.type ? collator.compare(a.path, b.path) : a.type === 'folder' ? -1 : 1,
+    );
   }
 
   // Gemeinsame Vorarbeit für copy/move: Quelle und Zielordner prüfen, Zielpfad bilden.

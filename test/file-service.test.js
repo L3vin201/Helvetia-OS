@@ -132,6 +132,35 @@ test('copy/move: kein Weg aus dem Wurzelordner', async () => {
   assert.deepEqual(fs.readdirSync(outside), ['geheim.txt']);
 });
 
+test('search: rekursive Namenssuche', async () => {
+  fs.mkdirSync(path.join(root, 'Projekte', 'alpha'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'Projekte', 'alpha', 'plan.txt'), 'x');
+  fs.writeFileSync(path.join(root, 'Projekte', 'planung.md'), 'x');
+  fs.writeFileSync(path.join(root, '.geheim-plan'), 'x'); // versteckt → nicht gefunden
+
+  const treffer = (await files.search('plan')).map((e) => e.path);
+  assert.ok(treffer.includes('Projekte/alpha/plan.txt'), JSON.stringify(treffer));
+  assert.ok(treffer.includes('Projekte/planung.md'), JSON.stringify(treffer));
+  assert.ok(!treffer.some((p) => p.includes('geheim')), 'versteckte dürfen nicht auftauchen');
+
+  // Groß-/Kleinschreibung egal, Suche ab Unterordner.
+  assert.deepEqual((await files.search('PLAN', 'Projekte/alpha')).map((e) => e.name), ['plan.txt']);
+  // Leerer Suchtext → keine Treffer, kein Fehler.
+  assert.deepEqual(await files.search('   '), []);
+  // limit wird beachtet.
+  assert.equal((await files.search('plan', '', { limit: 1 })).length, 1);
+  // Nur in Ordnern suchbar.
+  await assert.rejects(files.search('x', 'b.txt'), code('KEIN_ORDNER'));
+  await assert.rejects(files.search('x', 'gibtsnicht'), code('NICHT_GEFUNDEN'));
+});
+
+test('search: folgt keinen Links nach draußen', async () => {
+  fs.symlinkSync(outside, path.join(root, 'link-raus'));
+  fs.writeFileSync(path.join(outside, 'planXY.txt'), 'x');
+  const treffer = (await files.search('plan')).map((e) => e.path);
+  assert.ok(!treffer.some((p) => p.includes('planXY')), 'Suche darf Links nach draußen nicht folgen');
+});
+
 test('Sicherheit: kein Weg aus dem Wurzelordner', async () => {
   const escapes = ['..', '../outside/geheim.txt', 'Dokumente/../../outside/geheim.txt', '/etc/passwd', path.join(outside, 'geheim.txt'), 'a\0b', 'Dokumente\\..\\..\\x'];
   for (const p of escapes) {
