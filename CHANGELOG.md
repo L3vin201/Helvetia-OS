@@ -12,6 +12,7 @@ Eine erste benutzbare Desktop-Oberfläche.
 - Startmenü und Liste der offenen Fenster in der Taskleiste
 - Taskleisten-Knöpfe für Dateien und Einstellungen
 - Fenster: verschieben, Größe an allen Rändern ändern, minimieren, maximieren, schließen
+- Fenster andocken: an den oberen Rand ziehen = Vollbild, an den linken/rechten Rand = halbe Bildschirmseite (mit Vorschau)
 - Fenster merken sich Größe und Position bis zum nächsten Start (abschaltbar)
 - Sitzung merken: zuletzt offene Apps öffnen sich beim nächsten Start wieder (abschaltbar)
 - Sanfte Fenster-Effekte (abschaltbar, achtet auf „weniger Bewegung“)
