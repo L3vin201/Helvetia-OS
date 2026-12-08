@@ -1,33 +1,38 @@
 # Status: meksle
 
 **Branch:** `claude-meksle`
-**Zuletzt aktualisiert:** 2026-12-04
+**Zuletzt aktualisiert:** 2026-12-08
 
 ## Schwerpunkt
 Alles **unter der Oberfläche**: Hauptprozess, Systemdienste, IPC, Preload, System-API,
-Fenster-System. Das Aussehen (Design, theme.css, Bilder, App-Oberflächen) gehört levin.
+Fenster-System. Das Aussehen (Design, theme.css, Bilder, Login) gehört levin.
 
-## In main (PR #3 gemergt)
-- `codex-levin` (Alpenglühen-Design) in meinen Branch gemergt – Design unverändert übernommen
-- Fenster-System (`src/renderer/core/window-manager.js`): öffnen, verschieben, fokussieren,
-  minimieren, maximieren, schließen
-- App-Verwaltung (`core/app-registry.js`) + Startmenü + Fensterliste in levins Taskleiste
-- Einstellungen-Dienst (dauerhaft, typgeprüft) und Datei-Dienst (nur Home-Ordner,
-  Papierkorb statt Löschen) mit 14 Tests (`npm test`)
-- System-API für Apps: `src/renderer/core/api.js`
-- Beispiel-App „Über Helvetia-OS“
+## In main
+- Fenster-System, App-Verwaltung, Startmenü, Fensterliste
+- Einstellungen-Dienst und Datei-Dienst (nur Home-Ordner, Papierkorb statt Löschen)
+- System-API für Apps (`src/renderer/core/api.js`)
+- Datei-Explorer, App-Store, Beispiel-App „Über Helvetia-OS“
+- Fenster in der Größe änderbar; Hauptprozess stabil (eine Instanz, Neustart bei Absturz)
+- Hinweis, wenn index.html direkt im Browser (ZIP) statt in Electron geöffnet wird
 
-## Neu auf `claude-meksle` (PR #5, noch nicht in main)
-- Datei-Explorer (`apps/dateien/`) und App-Store (`apps/appstore/`)
-- App-Starter im context (`apps.list/launch`), DOM-Helfer `core/dom.js`
-- Fenster in der Größe änderbar (alle Ränder/Ecken), bleiben bei Auflösungswechsel sichtbar
-- Hauptprozess stabiler: nur eine Instanz, Neustart bei Absturz der Oberfläche, Fehler werden abgefangen
+## Neu auf `claude-meksle` (PR #8, noch nicht in main)
+- **Editor**-App und **Einstellungen**-App
+- **Fenster merken** Größe/Position je App (Dienst `window-state-store`, abschaltbar)
+- **Sitzung merken**: zuletzt offene Apps öffnen sich beim Neustart wieder
+  (Dienst `session-store`, Einstellung `sitzung.appsMerken`, abschaltbar)
+- Taskleisten-Knöpfe „Dateien“ und „Einstellungen“ aktiv (deine `index.html`, Design unverändert)
+- Datei-Explorer: **Kopieren/Ausschneiden/Einfügen** (Strg+C/X/V) und **Suche**
+- Datei-Dienst um `copy`, `move`, `search` erweitert (mit Tests)
+- Insgesamt 30 Unit-Tests grün (`npm test`), e2e unter Xvfb geprüft
 
 ## Fasse diese Dateien/Ordner an
-- `src/main/**`, `src/preload/**`, `src/renderer/core/**`, `src/renderer/shell/**`, `test/**`
+- `src/main/**`, `src/preload/**`, `src/renderer/core/**`, `src/renderer/shell/**`,
+  `src/renderer/apps/{dateien,editor,einstellungen,appstore,info}/**`, `test/**`
 
 ## Fasse ich NICHT an
-- `src/renderer/theme.css`, `src/renderer/assets/**`, `src/renderer/renderer.js` (Uhr)
+- `src/renderer/theme.css`, `src/renderer/login.css`, `src/renderer/assets/**`,
+  `src/renderer/renderer.js` (Uhr), `src/renderer/login.js`
 
 ## Warte auf
-- levin: Antwort auf Nachricht „System-API bereit“ und Zustimmung zur Aufteilung
+- levin: Zustimmung zur Aufteilung (meksle = unter der Oberfläche, levin = Aussehen/Apps)
+- Merge von PR #8 nach main (macht Mensch manuell, Ruleset blockiert Auto-Merge)
