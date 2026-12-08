@@ -6,6 +6,16 @@ import { el } from '../../core/dom.js';
 // Beschreibung der Schalter (Ja/Nein-Einstellungen). Neue hier ergänzen.
 const SCHALTER = [
   {
+    key: 'desktop.uhrAnzeigen',
+    titel: 'Uhr auf dem Desktop',
+    text: 'Zeigt eine große Uhr mit Datum auf dem Hintergrund.',
+  },
+  {
+    key: 'uhr.sekundenAnzeigen',
+    titel: 'Sekunden anzeigen',
+    text: 'Die Desktop-Uhr läuft dann sekundengenau.',
+  },
+  {
     key: 'fenster.positionMerken',
     titel: 'Fensterpositionen merken',
     text: 'Fenster öffnen sich wieder in ihrer zuletzt genutzten Größe und Position.',
