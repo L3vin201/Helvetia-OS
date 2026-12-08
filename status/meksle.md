@@ -25,6 +25,7 @@ Fenster-System. Das Aussehen (Design, theme.css, Bilder, Login) gehört levin.
 - Datei-Dienst um `copy`, `move`, `search` erweitert (mit Tests)
 - **Fenster andocken**: oben = Vollbild, links/rechts = halbe Seite (mit Vorschau)
 - Wiederverwendbares **Kontextmenü** `core/context-menu.js`
+- Große **Desktop-Uhr** (shell/desktop-clock.js, eigenes Modul – deine Dateien unberührt, siehe Nachricht)
 - Insgesamt 30 Unit-Tests grün (`npm test`), e2e unter Xvfb geprüft
 
 ## Fasse diese Dateien/Ordner an
