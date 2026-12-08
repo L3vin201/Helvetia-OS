@@ -56,6 +56,7 @@ contextBridge.exposeInMainWorld('helvetia', {
     rename: (p, newName) => call('files:rename', p, newName),
     copy: (p, targetDir) => call('files:copy', p, targetDir),
     move: (p, targetDir) => call('files:move', p, targetDir),
+    search: (query, dir, options) => call('files:search', query, dir, options),
     trash: (p) => call('files:trash', p),
   },
 });

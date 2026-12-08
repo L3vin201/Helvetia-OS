@@ -28,6 +28,7 @@
 //   files.rename(path, newName)   → neuer Pfad
 //   files.copy(path, zielOrdner)  → kopiert, neuer Pfad
 //   files.move(path, zielOrdner)  → verschiebt, neuer Pfad
+//   files.search(text, dir, {limit}) → [Eintrag, …]: rekursive Namenssuche
 //   files.trash(path)             → in den Papierkorb
 //   Pfade sind relativ zum Home-Ordner, mit "/" getrennt ("" = Home-Ordner).
 //
@@ -81,5 +82,6 @@ export const files = Object.freeze({
   rename: (p, newName) => unwrap(bridge.files.rename(p, newName)),
   copy: (p, targetDir) => unwrap(bridge.files.copy(p, targetDir)),
   move: (p, targetDir) => unwrap(bridge.files.move(p, targetDir)),
+  search: (query, dir = '', options = {}) => unwrap(bridge.files.search(query, dir, options)),
   trash: (p) => unwrap(bridge.files.trash(p)),
 });

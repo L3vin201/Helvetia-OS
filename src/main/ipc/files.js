@@ -1,6 +1,7 @@
 // IPC-Handler für Dateien (siehe services/file-service.js).
 // Kanäle: 'files:list', 'files:stat', 'files:read-text', 'files:write-text',
-//         'files:create-folder', 'files:rename', 'files:copy', 'files:move', 'files:trash'
+//         'files:create-folder', 'files:rename', 'files:copy', 'files:move',
+//         'files:search', 'files:trash'
 const { handle } = require('./handle');
 
 function registerFileHandlers(files) {
@@ -12,6 +13,7 @@ function registerFileHandlers(files) {
   handle('files:rename', (p, newName) => files.rename(p, newName));
   handle('files:copy', (p, targetDir) => files.copy(p, targetDir));
   handle('files:move', (p, targetDir) => files.move(p, targetDir));
+  handle('files:search', (query, dir, options) => files.search(query, dir, options));
   handle('files:trash', (p) => files.trash(p));
 }
 
