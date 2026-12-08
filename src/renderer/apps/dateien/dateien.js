@@ -17,7 +17,8 @@ const app = {
     container.classList.add('app-dateien');
 
     // clipboard: null oder { entry, mode: 'copy' | 'cut' } – gemerkt zum Einfügen.
-    const state = { path: '', selected: null, history: [], clipboard: null };
+    // search: aktueller Suchtext ('' = normale Ordneransicht).
+    const state = { path: '', selected: null, history: [], clipboard: null, search: '' };
 
     const crumbBar = el('nav', { class: 'dateien-pfad', 'aria-label': 'Pfad' });
     const message = el('div', { class: 'dateien-meldung', hidden: true, role: 'status' });
@@ -30,7 +31,7 @@ const app = {
 
     const backBtn = toolButton('‹', 'Zurück', () => goBack());
     const upBtn = toolButton('↑', 'Übergeordneter Ordner', () => goUp());
-    const reloadBtn = toolButton('⟳', 'Aktualisieren', () => render());
+    const reloadBtn = toolButton('⟳', 'Aktualisieren', () => refresh());
     const newFolderBtn = el('button', { class: 'dateien-aktion', type: 'button', onclick: () => createFolder() }, ['Neuer Ordner']);
     const copyBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, onclick: () => clipSelected('copy') }, ['Kopieren']);
     const cutBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, onclick: () => clipSelected('cut') }, ['Ausschneiden']);
@@ -43,7 +44,29 @@ const app = {
       newFolderBtn, copyBtn, cutBtn, pasteBtn, renameBtn, trashBtn,
     ]);
 
-    container.append(toolbar, message, listHead, list);
+    const searchInput = el('input', {
+      class: 'dateien-suchfeld', type: 'search', placeholder: 'Im aktuellen Ordner suchen …', 'aria-label': 'Suchen',
+      oninput: () => scheduleSearch(searchInput.value),
+      onkeydown: (event) => { if (event.key === 'Escape') { searchInput.value = ''; applySearch(''); } },
+    });
+    const searchHint = el('span', { class: 'dateien-such-hinweis' });
+    const searchBar = el('div', { class: 'dateien-suche' }, [searchInput, searchHint]);
+
+    container.append(toolbar, searchBar, message, listHead, list);
+
+    let searchTimer = null;
+    function scheduleSearch(value) {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => applySearch(value), 250);
+    }
+    function applySearch(value) {
+      state.search = value.trim();
+      refresh();
+    }
+    // Nach Aktionen in der passenden Ansicht neu aufbauen (Suche oder Ordner).
+    function refresh() {
+      return state.search ? runSearch() : render();
+    }
 
     // Tastenkürzel nur innerhalb der Liste (damit Textauswahl im Betrachter frei bleibt).
     list.addEventListener('keydown', (event) => {
@@ -102,7 +125,7 @@ const app = {
         } else {
           await files.copy(clip.entry.path, state.path);
         }
-        render();
+        refresh();
       } catch (error) {
         if (error.code === 'EXISTIERT_BEREITS') {
           showError(new Error(`„${clip.entry.name}“ gibt es in diesem Ordner schon.`));
@@ -117,6 +140,9 @@ const app = {
     function navigateTo(path, remember = true) {
       if (remember && path !== state.path) state.history.push(state.path);
       state.path = path;
+      // Beim Wechsel des Ordners die Suche beenden.
+      state.search = '';
+      searchInput.value = '';
       render();
     }
     function goUp() {
@@ -126,6 +152,8 @@ const app = {
     function goBack() {
       if (state.history.length === 0) return;
       state.path = state.history.pop();
+      state.search = '';
+      searchInput.value = '';
       render();
     }
 
@@ -148,6 +176,7 @@ const app = {
       setSelection(null);
       updatePaste();
       renderCrumbs();
+      searchHint.textContent = '';
       upBtn.disabled = state.path === '';
       backBtn.disabled = state.history.length === 0;
       win.setTitle(state.path === '' ? 'Dateien' : `Dateien – ${state.path}`);
@@ -170,8 +199,41 @@ const app = {
       for (const entry of visible) list.append(renderRow(entry));
     }
 
-    function renderRow(entry) {
+    async function runSearch() {
+      clearMessage();
+      setSelection(null);
+      updatePaste();
+      renderCrumbs();
+      upBtn.disabled = state.path === '';
+      backBtn.disabled = state.history.length === 0;
+      win.setTitle(`Dateien – Suche „${state.search}“`);
+
+      let results;
+      try {
+        results = await files.search(state.search, state.path, { limit: 300 });
+      } catch (error) {
+        clear(list);
+        showError(error);
+        return;
+      }
+      // Veraltetes Ergebnis verwerfen, falls der Text sich inzwischen geändert hat.
+      if (state.search === '') return render();
+
+      clear(list);
+      searchHint.textContent = results.length
+        ? `${results.length} Treffer${results.length >= 300 ? ' (gekürzt)' : ''}`
+        : 'Keine Treffer';
+      if (results.length === 0) {
+        list.append(el('li', { class: 'dateien-leer', text: `Nichts gefunden für „${state.search}“.` }));
+        return;
+      }
+      for (const entry of results) list.append(renderRow(entry, true));
+    }
+
+    function renderRow(entry, showPath = false) {
       const cut = state.clipboard?.mode === 'cut' && state.clipboard.entry.path === entry.path;
+      // Übergeordneten Ordner anzeigen (nur in Suchergebnissen sinnvoll).
+      const parent = entry.path.includes('/') ? entry.path.slice(0, entry.path.lastIndexOf('/')) : '';
       const row = el('li', {
         class: `dateien-eintrag ist-${entry.type}${cut ? ' ist-ausgeschnitten' : ''}`,
         dataset: { path: entry.path },
@@ -184,7 +246,10 @@ const app = {
       }, [
         el('span', { class: 'dateien-name' }, [
           icon(entry.type === 'folder' ? app.icon : 'apps/dateien/datei.svg', ''),
-          el('span', { text: entry.name }),
+          el('span', { class: 'dateien-name-text' }, [
+            el('span', { text: entry.name }),
+            showPath && parent ? el('span', { class: 'dateien-name-pfad', text: parent }) : null,
+          ]),
         ]),
         el('span', { class: 'dateien-groesse', text: entry.type === 'file' ? formatSize(entry.size) : '' }),
         el('span', { class: 'dateien-datum', text: formatDate(entry.modified) }),
@@ -224,7 +289,7 @@ const app = {
       if (name == null) return;
       try {
         await files.createFolder(join(state.path, name));
-        render();
+        refresh();
       } catch (error) {
         showError(error);
       }
@@ -237,7 +302,7 @@ const app = {
       if (name == null || name === entry.name) return;
       try {
         await files.rename(entry.path, name);
-        render();
+        refresh();
       } catch (error) {
         showError(error);
       }
@@ -250,7 +315,7 @@ const app = {
       if (!ok) return;
       try {
         await files.trash(entry.path);
-        render();
+        refresh();
       } catch (error) {
         showError(error);
       }

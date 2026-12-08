@@ -493,6 +493,45 @@
   background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
+/* Suchleiste unter der Werkzeugleiste. */
+.dateien-suche {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem 0;
+}
+.dateien-suchfeld {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 0.6rem;
+  background: var(--window-titlebar);
+  color: inherit;
+  font: inherit;
+}
+.dateien-such-hinweis {
+  flex: 0 0 auto;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+/* Name (mit optionalem Ordner-Pfad darunter, in Suchergebnissen). */
+.dateien-name-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.dateien-name-pfad {
+  font-size: 0.78rem;
+  opacity: 0.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Ausgeschnitten: blasser, bis es eingefügt ist. */
 .dateien-eintrag.ist-ausgeschnitten {
   opacity: 0.5;
