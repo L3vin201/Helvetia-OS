@@ -4,6 +4,8 @@
 const SETTINGS_DEFAULTS = Object.freeze({
   'system.sprache': 'de-CH',
   'desktop.hintergrund': 'alpengluehen',
+  // Große Uhr auf dem Desktop anzeigen.
+  'desktop.uhrAnzeigen': true,
   'uhr.sekundenAnzeigen': false,
   // Fenster merken sich Größe und Position je App bis zum nächsten Start.
   'fenster.positionMerken': true,
