@@ -121,11 +121,13 @@ Gelten immer, zusätzlich zu dem, was in `absprachen.md` festgelegt ist.
 - Struktur:
   - `src/main/` – Hauptprozess (Fenster, Node.js-Zugriff)
     - `services/` – Systemdienste ohne Electron-Abhängigkeit (testbar mit `npm test`):
-      Einstellungen, Dateien, gemerkte Fensterpositionen
+      Einstellungen, Dateien (inkl. Kopieren/Verschieben/Suche), gemerkte Fensterpositionen,
+      gemerkte Sitzung (zuletzt offene Apps)
     - `ipc/` – verbindet Dienste mit der Oberfläche (nur Anfragen von `file://`)
   - `src/preload/` – Brücke: gibt dem Renderer gezielt Funktionen über `contextBridge`
   - `src/renderer/` – Oberfläche (HTML/CSS/JS, **kein** Node.js)
-    - `core/` – Fenster-System, App-Verwaltung, `api.js` (System-API), `dom.js` (Helfer)
+    - `core/` – Fenster-System (inkl. Andocken), App-Verwaltung, `api.js` (System-API),
+      `dom.js` (Helfer), `context-menu.js` (Rechtsklick-Menü)
     - `shell/` – Startmenü, Fensterliste, Start-Hinweis
     - `apps/<id>/` – Apps (dateien, editor, einstellungen, appstore, info),
       Anleitung in `src/renderer/apps/README.md`
