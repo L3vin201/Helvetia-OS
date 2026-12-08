@@ -1071,3 +1071,18 @@ body.ohne-effekte .window {
   margin: 0.25rem 0.3rem;
   background: var(--panel-border);
 }
+
+/* ---------- Andock-Vorschau (Fenster an den Rand ziehen) ---------- */
+.snap-vorschau {
+  position: absolute;
+  z-index: 0; /* liegt hinter den Fenstern */
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  border: 2px solid var(--accent);
+  border-radius: var(--window-radius, 0.8rem);
+  pointer-events: none;
+  box-sizing: border-box;
+  transition: left 0.08s ease, top 0.08s ease, width 0.08s ease, height 0.08s ease;
+}
+.snap-vorschau[hidden] {
+  display: none;
+}
