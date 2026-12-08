@@ -21,8 +21,10 @@ Fenster-System. Das Aussehen (Design, theme.css, Bilder, Login) gehört levin.
 - **Sitzung merken**: zuletzt offene Apps öffnen sich beim Neustart wieder
   (Dienst `session-store`, Einstellung `sitzung.appsMerken`, abschaltbar)
 - Taskleisten-Knöpfe „Dateien“ und „Einstellungen“ aktiv (deine `index.html`, Design unverändert)
-- Datei-Explorer: **Kopieren/Ausschneiden/Einfügen** (Strg+C/X/V) und **Suche**
+- Datei-Explorer: **Kopieren/Ausschneiden/Einfügen** (Strg+C/X/V), **Suche**, **Rechtsklick-Menü**, **Neue Textdatei**
 - Datei-Dienst um `copy`, `move`, `search` erweitert (mit Tests)
+- **Fenster andocken**: oben = Vollbild, links/rechts = halbe Seite (mit Vorschau)
+- Wiederverwendbares **Kontextmenü** `core/context-menu.js`
 - Insgesamt 30 Unit-Tests grün (`npm test`), e2e unter Xvfb geprüft
 
 ## Fasse diese Dateien/Ordner an
