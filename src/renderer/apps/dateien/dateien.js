@@ -1,6 +1,7 @@
 // App „Dateien“: ein einfacher Datei-Explorer für den Home-Ordner.
 // Nutzt den Datei-Dienst über die System-API (context.files). Zeigt nie absolute Pfade.
 import { el, clear, icon } from '../../core/dom.js';
+import { openContextMenu, closeContextMenu } from '../../core/context-menu.js';
 import { formatSize, formatDate, breadcrumbs } from './formatieren.js';
 
 const HOME_LABEL = 'Persönlicher Ordner';
@@ -75,6 +76,14 @@ const app = {
       if (key === 'c' && state.selected) { event.preventDefault(); clipSelected('copy'); }
       else if (key === 'x' && state.selected) { event.preventDefault(); clipSelected('cut'); }
       else if (key === 'v' && state.clipboard) { event.preventDefault(); pasteHere(); }
+    });
+
+    // Rechtsklick auf freie Fläche (nicht auf einen Eintrag): Menü für den Ordner.
+    list.addEventListener('contextmenu', (event) => {
+      if (event.target.closest('.dateien-eintrag')) return; // Eintrag hat sein eigenes Menü
+      event.preventDefault();
+      setSelection(null);
+      openOrdnerMenu(event.clientX, event.clientY);
     });
 
     function showError(error) {
@@ -171,6 +180,30 @@ const app = {
       });
     }
 
+    // Kontextmenü für einen Eintrag (Rechtsklick auf eine Zeile).
+    function openEntryMenu(x, y, entry) {
+      openContextMenu(x, y, [
+        { label: 'Öffnen', action: () => openEntry(entry) },
+        'separator',
+        { label: 'Kopieren', action: () => clipSelected('copy') },
+        { label: 'Ausschneiden', action: () => clipSelected('cut') },
+        { label: 'Einfügen', action: () => pasteHere(), disabled: !state.clipboard },
+        'separator',
+        { label: 'Umbenennen', action: () => renameSelected() },
+        { label: 'In den Papierkorb', action: () => trashSelected() },
+      ]);
+    }
+
+    // Kontextmenü für den aktuellen Ordner (Rechtsklick auf freie Fläche).
+    function openOrdnerMenu(x, y) {
+      openContextMenu(x, y, [
+        { label: 'Neuer Ordner', action: () => createFolder() },
+        { label: 'Einfügen', action: () => pasteHere(), disabled: !state.clipboard },
+        'separator',
+        { label: 'Aktualisieren', action: () => refresh() },
+      ]);
+    }
+
     async function render() {
       clearMessage();
       setSelection(null);
@@ -240,6 +273,11 @@ const app = {
         tabindex: '0',
         onclick: () => setSelection(entry),
         ondblclick: () => openEntry(entry),
+        oncontextmenu: (event) => {
+          event.preventDefault();
+          setSelection(entry);
+          openEntryMenu(event.clientX, event.clientY, entry);
+        },
         onkeydown: (event) => {
           if (event.key === 'Enter') openEntry(entry);
         },
@@ -378,6 +416,9 @@ const app = {
     }
 
     render();
+
+    // Beim Schließen des Fensters ein evtl. offenes Kontextmenü wegräumen.
+    return () => closeContextMenu();
   },
 };
 
