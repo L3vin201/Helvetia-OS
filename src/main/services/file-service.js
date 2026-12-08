@@ -14,6 +14,8 @@
 //   writeText(p, text)         → überschreibt oder legt an (Ordner muss existieren)
 //   createFolder(p)            → legt einen Ordner an (Fehler, wenn vorhanden)
 //   rename(p, newName)         → benennt im selben Ordner um, gibt neuen Pfad zurück
+//   copy(p, zielOrdner)        → kopiert nach zielOrdner (rekursiv), gibt neuen Pfad zurück
+//   move(p, zielOrdner)        → verschiebt nach zielOrdner, gibt neuen Pfad zurück
 //   trash(p)                   → in den Papierkorb (nicht endgültig löschen)
 //
 // Fehler: ServiceError mit code UNGUELTIGER_PFAD, NICHT_GEFUNDEN, EXISTIERT_BEREITS,
@@ -122,6 +124,49 @@ class FileService {
     });
     await this.#resolveExisting(path.posix.dirname(relative) === '.' ? '' : path.posix.dirname(relative));
     await this.#trashItem(absolute);
+  }
+
+  async copy(p, targetDir) {
+    const { source, target, targetRelative } = await this.#prepareTransfer(p, targetDir);
+    // errorOnExist zusätzlich zur eigenen Prüfung, falls zwischenzeitlich etwas entsteht.
+    await wrapFs(() => fs.cp(source, target, { recursive: true, errorOnExist: true, force: false }), targetRelative);
+    return targetRelative;
+  }
+
+  async move(p, targetDir) {
+    const { source, target, targetRelative } = await this.#prepareTransfer(p, targetDir);
+    try {
+      await fs.rename(source, target);
+    } catch (error) {
+      // Über Dateisystemgrenzen hinweg geht rename nicht: dann kopieren und Quelle entfernen.
+      if (error.code !== 'EXDEV') throw mapFsError(error, targetRelative);
+      await wrapFs(() => fs.cp(source, target, { recursive: true, errorOnExist: true, force: false }), targetRelative);
+      await wrapFs(() => fs.rm(source, { recursive: true, force: true }), p);
+    }
+    return targetRelative;
+  }
+
+  // Gemeinsame Vorarbeit für copy/move: Quelle und Zielordner prüfen, Zielpfad bilden.
+  async #prepareTransfer(p, targetDir) {
+    const sourceRelative = normalizeRelative(p);
+    if (sourceRelative === '') {
+      throw new ServiceError('UNGUELTIGER_PFAD', 'Der Wurzelordner kann nicht kopiert oder verschoben werden');
+    }
+    const source = await this.#resolveExisting(sourceRelative);
+    const name = path.posix.basename(sourceRelative);
+
+    const targetDirAbsolute = await this.#resolveExisting(targetDir);
+    const targetDirInfo = await fs.stat(targetDirAbsolute);
+    if (!targetDirInfo.isDirectory()) throw new ServiceError('KEIN_ORDNER', `Kein Ordner: ${normalizeRelative(targetDir)}`);
+
+    const target = path.join(targetDirAbsolute, name);
+    const targetRelative = joinRelative(normalizeRelative(targetDir), name);
+    // Nicht auf sich selbst und nicht in einen eigenen Unterordner (sonst Endlosschleife).
+    if (target === source || isInside(source, target)) {
+      throw new ServiceError('UNGUELTIGER_PFAD', 'Ziel liegt in der Quelle oder ist die Quelle selbst');
+    }
+    if (await exists(target)) throw new ServiceError('EXISTIERT_BEREITS', `Existiert bereits: ${targetRelative}`);
+    return { source, target, targetRelative };
   }
 
   // ---------- Pfadprüfung ----------
