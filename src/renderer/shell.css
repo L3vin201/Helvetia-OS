@@ -29,6 +29,41 @@
   pointer-events: none;
 }
 
+/* Große Uhr auf dem Desktop: über dem Hintergrund, hinter den Fenstern.
+   Liegt im oberen Bereich (Himmel), damit sie „hinter den Bergen“ zu schweben scheint. */
+.desktop-grossuhr {
+  position: absolute;
+  top: clamp(1.5rem, 7vh, 5.5rem);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: center;
+  pointer-events: none; /* nie im Weg beim Klicken auf den Desktop */
+  user-select: none;
+  color: rgb(255 255 255 / 92%);
+  text-shadow: 0 0.12rem 0.9rem rgb(0 0 0 / 35%);
+}
+.desktop-grossuhr-zeit {
+  font-size: clamp(3.5rem, 11vw, 8rem);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.desktop-grossuhr-datum {
+  margin: 0;
+  font-size: clamp(0.9rem, 2.2vw, 1.5rem);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop-grossuhr { transition: none; }
+}
+
 .desktop-panel {
   z-index: 1;
 }

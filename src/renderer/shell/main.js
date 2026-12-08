@@ -4,6 +4,7 @@ import { WindowManager } from '../core/window-manager.js';
 import { AppRegistry } from '../core/app-registry.js';
 import { setupStartMenu } from './start-menu.js';
 import { setupWindowList } from './window-list.js';
+import { setupDesktopClock } from './desktop-clock.js';
 import { apps } from '../apps/index.js';
 import { settings, session } from '../core/api.js';
 
@@ -13,6 +14,7 @@ apps.forEach((appDefinition) => registry.register(appDefinition));
 
 setupStartMenu(document.getElementById('start-button'), document.getElementById('start-menu'), registry);
 setupWindowList(document.querySelector('.desktop-windows'), windowManager);
+setupDesktopClock(document.getElementById('desktop'));
 
 // Sitzung: zuletzt offene Apps merken und beim Start wiederherstellen.
 setupSession();
