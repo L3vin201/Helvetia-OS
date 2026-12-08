@@ -34,6 +34,7 @@ const app = {
     const upBtn = toolButton('↑', 'Übergeordneter Ordner', () => goUp());
     const reloadBtn = toolButton('⟳', 'Aktualisieren', () => refresh());
     const newFolderBtn = el('button', { class: 'dateien-aktion', type: 'button', onclick: () => createFolder() }, ['Neuer Ordner']);
+    const newFileBtn = el('button', { class: 'dateien-aktion', type: 'button', onclick: () => createTextFile() }, ['Neue Datei']);
     const copyBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, onclick: () => clipSelected('copy') }, ['Kopieren']);
     const cutBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, onclick: () => clipSelected('cut') }, ['Ausschneiden']);
     const pasteBtn = el('button', { class: 'dateien-aktion', type: 'button', disabled: true, onclick: () => pasteHere() }, ['Einfügen']);
@@ -42,7 +43,7 @@ const app = {
 
     const toolbar = el('div', { class: 'dateien-werkzeugleiste' }, [
       backBtn, upBtn, reloadBtn, crumbBar,
-      newFolderBtn, copyBtn, cutBtn, pasteBtn, renameBtn, trashBtn,
+      newFolderBtn, newFileBtn, copyBtn, cutBtn, pasteBtn, renameBtn, trashBtn,
     ]);
 
     const searchInput = el('input', {
@@ -198,6 +199,7 @@ const app = {
     function openOrdnerMenu(x, y) {
       openContextMenu(x, y, [
         { label: 'Neuer Ordner', action: () => createFolder() },
+        { label: 'Neue Textdatei', action: () => createTextFile() },
         { label: 'Einfügen', action: () => pasteHere(), disabled: !state.clipboard },
         'separator',
         { label: 'Aktualisieren', action: () => refresh() },
@@ -331,6 +333,31 @@ const app = {
       } catch (error) {
         showError(error);
       }
+    }
+
+    async function createTextFile() {
+      const name = await promptName('Neue Textdatei', 'Name der Datei:', 'neu.txt');
+      if (name == null) return;
+      const pfad = join(state.path, name);
+      // Nicht versehentlich eine vorhandene Datei überschreiben (writeText überschreibt).
+      try {
+        await files.stat(pfad);
+        showError(new Error(`„${name}“ gibt es in diesem Ordner schon.`));
+        return;
+      } catch (error) {
+        if (error.code !== 'NICHT_GEFUNDEN') {
+          showError(error);
+          return;
+        }
+      }
+      try {
+        await files.writeText(pfad, ''); // leere Datei anlegen
+      } catch (error) {
+        showError(error);
+        return;
+      }
+      await refresh();
+      apps.launch('editor', pfad); // gleich zum Bearbeiten öffnen
     }
 
     async function renameSelected() {
