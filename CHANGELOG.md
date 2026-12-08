@@ -17,7 +17,7 @@ Eine erste benutzbare Desktop-Oberfläche.
 - Sanfte Fenster-Effekte (abschaltbar, achtet auf „weniger Bewegung“)
 
 ### Apps
-- **Dateien** – Datei-Explorer: navigieren, Ordner anlegen, umbenennen, kopieren, verschieben (Strg+C/X/V), Papierkorb, Textdateien ansehen
+- **Dateien** – Datei-Explorer: navigieren, suchen, Ordner anlegen, umbenennen, kopieren, verschieben (Strg+C/X/V), Papierkorb, Textdateien ansehen
 - **Editor** – Textdateien schreiben und speichern (Strg+S)
 - **Einstellungen** – Verhalten anpassen
 - **App-Store** – Übersicht und Start aller Apps
