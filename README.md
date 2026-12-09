@@ -9,14 +9,15 @@ läuft. Entwickelt von Meksle und Levin, der Code wird komplett mit AI geschrieb
 src/
   main/
     main.js            Hauptprozess: App-Start, Fenster, Dienste
-    services/          Systemdienste: Einstellungen, Dateien (mit Tests)
+    services/          Systemdienste: Einstellungen, Dateien, Fensterpositionen (mit Tests)
     ipc/               Verbindung der Dienste zur Oberfläche
   preload/preload.js   Einzige Brücke zwischen Hauptprozess und Oberfläche
   renderer/            Oberfläche (kein Node.js)
     index.html, theme.css, shell.css, styles.css, renderer.js
-    core/              Fenster-System, App-Verwaltung, System-API (api.js)
-    shell/             Startmenü, Fensterliste
-    apps/              Apps (Anleitung: apps/README.md)
+    core/              Fenster-System, App-Verwaltung, System-API (api.js), DOM-Helfer
+    shell/             Startmenü, Fensterliste, Start-Hinweis
+    apps/              Apps: dateien, editor, einstellungen, appstore, info
+                       (Anleitung: apps/README.md)
 test/                  Tests für die Systemdienste
 ```
 

@@ -39,6 +39,14 @@ contextBridge.exposeInMainWorld('helvetia', {
       return () => ipcRenderer.removeListener('settings:changed', listener);
     },
   },
+  windowState: {
+    get: (appId) => call('window-state:get', appId),
+    set: (appId, geom) => call('window-state:set', appId, geom),
+  },
+  session: {
+    getOpenApps: () => call('session:get-open-apps'),
+    setOpenApps: (ids) => call('session:set-open-apps', ids),
+  },
   files: {
     list: (dir) => call('files:list', dir),
     stat: (p) => call('files:stat', p),
@@ -46,6 +54,9 @@ contextBridge.exposeInMainWorld('helvetia', {
     writeText: (p, text) => call('files:write-text', p, text),
     createFolder: (p) => call('files:create-folder', p),
     rename: (p, newName) => call('files:rename', p, newName),
+    copy: (p, targetDir) => call('files:copy', p, targetDir),
+    move: (p, targetDir) => call('files:move', p, targetDir),
+    search: (query, dir, options) => call('files:search', query, dir, options),
     trash: (p) => call('files:trash', p),
   },
 });

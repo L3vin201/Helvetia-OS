@@ -87,6 +87,80 @@ test('createFolder, rename, trash', async () => {
   await assert.rejects(files.trash('gibtsnicht'), code('NICHT_GEFUNDEN'));
 });
 
+test('copy: Datei und Ordner kopieren, Fehlerfälle', async () => {
+  // Datei in einen anderen Ordner kopieren: Original bleibt.
+  assert.equal(await files.copy('b.txt', 'Dokumente'), 'Dokumente/b.txt');
+  assert.equal(fs.readFileSync(path.join(root, 'Dokumente', 'b.txt'), 'utf8'), 'b');
+  assert.equal(fs.readFileSync(path.join(root, 'b.txt'), 'utf8'), 'b');
+
+  // Ordner rekursiv kopieren.
+  await files.createFolder('Sicherung');
+  assert.equal(await files.copy('Dokumente', 'Sicherung'), 'Sicherung/Dokumente');
+  assert.equal(fs.readFileSync(path.join(root, 'Sicherung', 'Dokumente', 'brief.txt'), 'utf8'), 'Grüezi');
+
+  await assert.rejects(files.copy('b.txt', 'Dokumente'), code('EXISTIERT_BEREITS'));
+  await assert.rejects(files.copy('gibtsnicht', 'Dokumente'), code('NICHT_GEFUNDEN'));
+  await assert.rejects(files.copy('b.txt', 'b.txt'), code('KEIN_ORDNER'));
+  await assert.rejects(files.copy('', 'Dokumente'), code('UNGUELTIGER_PFAD'));
+  // Ordner nicht in sich selbst kopieren.
+  await assert.rejects(files.copy('Dokumente', 'Dokumente'), code('UNGUELTIGER_PFAD'));
+});
+
+test('move: Datei und Ordner verschieben, Fehlerfälle', async () => {
+  // Datei verschieben: Original verschwindet.
+  assert.equal(await files.move('b.txt', 'Dokumente'), 'Dokumente/b.txt');
+  assert.ok(!fs.existsSync(path.join(root, 'b.txt')));
+  assert.equal(fs.readFileSync(path.join(root, 'Dokumente', 'b.txt'), 'utf8'), 'b');
+
+  // Ordner verschieben (rekursiv).
+  await files.createFolder('Archiv');
+  assert.equal(await files.move('Dokumente', 'Archiv'), 'Archiv/Dokumente');
+  assert.ok(!fs.existsSync(path.join(root, 'Dokumente')));
+  assert.equal(fs.readFileSync(path.join(root, 'Archiv', 'Dokumente', 'brief.txt'), 'utf8'), 'Grüezi');
+
+  await assert.rejects(files.move('gibtsnicht', 'Archiv'), code('NICHT_GEFUNDEN'));
+  await assert.rejects(files.move('', 'Archiv'), code('UNGUELTIGER_PFAD'));
+  // Ordner nicht in einen eigenen Unterordner verschieben.
+  await assert.rejects(files.move('Archiv', 'Archiv/Dokumente'), code('UNGUELTIGER_PFAD'));
+});
+
+test('copy/move: kein Weg aus dem Wurzelordner', async () => {
+  for (const op of ['copy', 'move']) {
+    await assert.rejects(files[op]('b.txt', '../outside'), code('UNGUELTIGER_PFAD'));
+    await assert.rejects(files[op]('../outside/geheim.txt', 'Dokumente'), code('UNGUELTIGER_PFAD'));
+  }
+  assert.deepEqual(fs.readdirSync(outside), ['geheim.txt']);
+});
+
+test('search: rekursive Namenssuche', async () => {
+  fs.mkdirSync(path.join(root, 'Projekte', 'alpha'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'Projekte', 'alpha', 'plan.txt'), 'x');
+  fs.writeFileSync(path.join(root, 'Projekte', 'planung.md'), 'x');
+  fs.writeFileSync(path.join(root, '.geheim-plan'), 'x'); // versteckt → nicht gefunden
+
+  const treffer = (await files.search('plan')).map((e) => e.path);
+  assert.ok(treffer.includes('Projekte/alpha/plan.txt'), JSON.stringify(treffer));
+  assert.ok(treffer.includes('Projekte/planung.md'), JSON.stringify(treffer));
+  assert.ok(!treffer.some((p) => p.includes('geheim')), 'versteckte dürfen nicht auftauchen');
+
+  // Groß-/Kleinschreibung egal, Suche ab Unterordner.
+  assert.deepEqual((await files.search('PLAN', 'Projekte/alpha')).map((e) => e.name), ['plan.txt']);
+  // Leerer Suchtext → keine Treffer, kein Fehler.
+  assert.deepEqual(await files.search('   '), []);
+  // limit wird beachtet.
+  assert.equal((await files.search('plan', '', { limit: 1 })).length, 1);
+  // Nur in Ordnern suchbar.
+  await assert.rejects(files.search('x', 'b.txt'), code('KEIN_ORDNER'));
+  await assert.rejects(files.search('x', 'gibtsnicht'), code('NICHT_GEFUNDEN'));
+});
+
+test('search: folgt keinen Links nach draußen', async () => {
+  fs.symlinkSync(outside, path.join(root, 'link-raus'));
+  fs.writeFileSync(path.join(outside, 'planXY.txt'), 'x');
+  const treffer = (await files.search('plan')).map((e) => e.path);
+  assert.ok(!treffer.some((p) => p.includes('planXY')), 'Suche darf Links nach draußen nicht folgen');
+});
+
 test('Sicherheit: kein Weg aus dem Wurzelordner', async () => {
   const escapes = ['..', '../outside/geheim.txt', 'Dokumente/../../outside/geheim.txt', '/etc/passwd', path.join(outside, 'geheim.txt'), 'a\0b', 'Dokumente\\..\\..\\x'];
   for (const p of escapes) {

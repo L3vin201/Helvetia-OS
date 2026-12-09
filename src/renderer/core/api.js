@@ -9,9 +9,15 @@
 //   settings.get(key)             → wert
 //   settings.set(key, value)      → speichert (Typ muss zum Standardwert passen)
 //   settings.reset(key)           → zurück auf Standardwert
+//   settings.onChange(fn)
+//
 //   settings.onChange(fn)         → fn({ key, value }) bei jeder Änderung (aus allen
 //                                   Fenstern), gibt eine Funktion zum Abmelden zurück
 //   Bekannte Einstellungen: src/main/services/settings-schema.js
+//
+//   windowState.get(appId) / windowState.set(appId, {left,top,width,height})
+//   session.getOpenApps()         → string[] (zuletzt offene App-ids)
+//   session.setOpenApps(ids)      → merkt die offenen Apps für den nächsten Start
 //
 //   files.list(dir = '')          → [{ name, path, type, size, modified, hidden }]
 //                                   type: 'folder' | 'file' | 'other'
@@ -20,6 +26,9 @@
 //   files.writeText(path, text)   → überschreibt oder legt an
 //   files.createFolder(path)
 //   files.rename(path, newName)   → neuer Pfad
+//   files.copy(path, zielOrdner)  → kopiert, neuer Pfad
+//   files.move(path, zielOrdner)  → verschiebt, neuer Pfad
+//   files.search(text, dir, {limit}) → [Eintrag, …]: rekursive Namenssuche
 //   files.trash(path)             → in den Papierkorb
 //   Pfade sind relativ zum Home-Ordner, mit "/" getrennt ("" = Home-Ordner).
 //
@@ -54,6 +63,16 @@ export const settings = Object.freeze({
   onChange: (callback) => bridge.settings.onChange(callback),
 });
 
+export const windowState = Object.freeze({
+  get: (appId) => unwrap(bridge.windowState.get(appId)),
+  set: (appId, geom) => unwrap(bridge.windowState.set(appId, geom)),
+});
+
+export const session = Object.freeze({
+  getOpenApps: () => unwrap(bridge.session.getOpenApps()),
+  setOpenApps: (ids) => unwrap(bridge.session.setOpenApps(ids)),
+});
+
 export const files = Object.freeze({
   list: (dir = '') => unwrap(bridge.files.list(dir)),
   stat: (p) => unwrap(bridge.files.stat(p)),
@@ -61,5 +80,8 @@ export const files = Object.freeze({
   writeText: (p, text) => unwrap(bridge.files.writeText(p, text)),
   createFolder: (p) => unwrap(bridge.files.createFolder(p)),
   rename: (p, newName) => unwrap(bridge.files.rename(p, newName)),
+  copy: (p, targetDir) => unwrap(bridge.files.copy(p, targetDir)),
+  move: (p, targetDir) => unwrap(bridge.files.move(p, targetDir)),
+  search: (query, dir = '', options = {}) => unwrap(bridge.files.search(query, dir, options)),
   trash: (p) => unwrap(bridge.files.trash(p)),
 });

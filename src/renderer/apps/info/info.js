@@ -3,6 +3,8 @@ const app = {
   id: 'info',
   name: 'Über Helvetia-OS',
   icon: 'apps/info/icon.svg',
+  description: 'Version und Systeminformationen von Helvetia-OS.',
+  category: 'System',
   window: { width: 460, height: 420 },
   singleInstance: true,
 

@@ -1,5 +1,5 @@
-// Fenster-System: erstellt, verschiebt, vergrößert, fokussiert, minimiert, maximiert
-// und schließt Fenster innerhalb des Desktops.
+// Fenster-System: erstellt, verschiebt, vergrößert, fokussiert, minimiert, maximiert,
+// dockt an (oben = Vollbild, links/rechts = halbe Seite) und schließt Fenster.
 //
 // Schnittstelle:
 //   const wm = new WindowManager(layerElement)
@@ -19,6 +19,9 @@ const DEFAULT_MIN_HEIGHT = 140;
 const KEEP_VISIBLE = 80;
 // Ränder zum Anfassen für die Größenänderung (Nord, Süd, Ost, West und Ecken).
 const RESIZE_EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+// Abstand zum Desktop-Rand, bei dem ein gezogenes Fenster andockt (oben = Vollbild,
+// links/rechts = halbe Bildschirmseite), mit Vorschau wie bei üblichen Oberflächen.
+const SNAP_EDGE = 24;
 
 export class WindowManager extends EventTarget {
   #layer;
@@ -27,6 +30,7 @@ export class WindowManager extends EventTarget {
   #nextZ = 1;
   #cascade = 0;
   #onViewportResize;
+  #snapPreview = null; // Vorschau-Rechteck beim Andocken
   focusedId = null;
 
   constructor(layerElement) {
@@ -40,13 +44,15 @@ export class WindowManager extends EventTarget {
 
   destroy() {
     window.removeEventListener('resize', this.#onViewportResize);
+    this.#snapPreview?.remove();
+    this.#snapPreview = null;
   }
 
   windows() {
     return [...this.#windows.values()];
   }
 
-  open({ title, icon = null, width = 640, height = 420, minWidth = DEFAULT_MIN_WIDTH, minHeight = DEFAULT_MIN_HEIGHT, onClose = null }) {
+  open({ title, icon = null, width = 640, height = 420, minWidth = DEFAULT_MIN_WIDTH, minHeight = DEFAULT_MIN_HEIGHT, onClose = null, onGeometryChange = null }) {
     const id = this.#nextId++;
     const element = this.#buildElement(title, icon);
     this.#layer.append(element.root);
@@ -54,6 +60,7 @@ export class WindowManager extends EventTarget {
     const win = new AppWindow(this, id, element, onClose, {
       minWidth: Math.max(DEFAULT_MIN_WIDTH, minWidth),
       minHeight: Math.max(DEFAULT_MIN_HEIGHT, minHeight),
+      onGeometryChange,
     });
     this.#windows.set(id, win);
     this.#place(win, width, height);
@@ -120,6 +127,20 @@ export class WindowManager extends EventTarget {
 
   #emit() {
     this.dispatchEvent(new Event('change'));
+  }
+
+  // Gemerkte Geometrie einer App beim Öffnen anwenden, aber in den sichtbaren
+  // Bereich einpassen (falls sich die Auflösung seit dem letzten Mal geändert hat).
+  applySavedGeometry(win, geom) {
+    const { width, height } = this.#layerSize();
+    const w = clamp(Math.max(geom.width, win.minWidth), win.minWidth, width);
+    const h = clamp(Math.max(geom.height, win.minHeight), win.minHeight, height);
+    win.setGeometry({
+      width: w,
+      height: h,
+      left: clamp(geom.left, KEEP_VISIBLE - w, width - KEEP_VISIBLE),
+      top: clamp(geom.top, 0, Math.max(0, height - win.titlebarHeight)),
+    });
   }
 
   #topmostVisibleId() {
@@ -220,16 +241,76 @@ export class WindowManager extends EventTarget {
     handle.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || event.target.closest('button') || win.maximized) return;
       const start = win.geometry;
-      startPointerDrag(win, handle, event, (dx, dy) => {
-        const { width, height } = this.#layerSize();
-        win.setGeometry({
-          ...start,
-          // Titelleiste muss immer erreichbar bleiben.
-          left: clamp(start.left + dx, KEEP_VISIBLE - start.width, width - KEEP_VISIBLE),
-          top: clamp(start.top + dy, 0, Math.max(0, height - win.titlebarHeight)),
-        });
-      });
+      const layer = this.#layer.getBoundingClientRect();
+      let snapZone = null;
+      startPointerDrag(
+        win,
+        handle,
+        event,
+        (dx, dy, moveEvent) => {
+          const { width, height } = this.#layerSize();
+          win.setGeometry({
+            ...start,
+            // Titelleiste muss immer erreichbar bleiben.
+            left: clamp(start.left + dx, KEEP_VISIBLE - start.width, width - KEEP_VISIBLE),
+            top: clamp(start.top + dy, 0, Math.max(0, height - win.titlebarHeight)),
+          });
+          snapZone = this.#snapZoneForPointer(moveEvent, layer);
+          this.#showSnapPreview(snapZone);
+        },
+        () => {
+          this.#hideSnapPreview();
+          if (snapZone) this.#applySnap(win, snapZone);
+        },
+      );
     });
+  }
+
+  // Bestimmt die Andock-Zone anhand der Zeigerposition am Desktop-Rand.
+  #snapZoneForPointer(event, layer) {
+    if (event.clientY <= layer.top + SNAP_EDGE) return 'max';
+    if (event.clientX <= layer.left + SNAP_EDGE) return 'left';
+    if (event.clientX >= layer.right - SNAP_EDGE) return 'right';
+    return null;
+  }
+
+  // Rechteck einer Andock-Zone im Desktop-Koordinatensystem.
+  #snapRect(zone) {
+    const { width, height } = this.#layerSize();
+    if (zone === 'max') return { left: 0, top: 0, width, height };
+    const w = Math.round(width / 2);
+    return { left: zone === 'left' ? 0 : width - w, top: 0, width: w, height };
+  }
+
+  #showSnapPreview(zone) {
+    if (!zone) return this.#hideSnapPreview();
+    if (!this.#snapPreview) {
+      this.#snapPreview = document.createElement('div');
+      this.#snapPreview.className = 'snap-vorschau';
+      this.#snapPreview.setAttribute('aria-hidden', 'true');
+      this.#layer.append(this.#snapPreview);
+    }
+    const rect = this.#snapRect(zone);
+    const style = this.#snapPreview.style;
+    style.left = `${rect.left}px`;
+    style.top = `${rect.top}px`;
+    style.width = `${rect.width}px`;
+    style.height = `${rect.height}px`;
+    this.#snapPreview.hidden = false;
+  }
+
+  #hideSnapPreview() {
+    if (this.#snapPreview) this.#snapPreview.hidden = true;
+  }
+
+  #applySnap(win, zone) {
+    if (zone === 'max') {
+      if (!win.maximized) win.toggleMaximize();
+      return;
+    }
+    if (win.maximized) win.toggleMaximize(); // erst lösen, dann als halbes Fenster setzen
+    const rect = this.#snapRect(zone);
+    win.setGeometry({ ...rect, width: Math.max(win.minWidth, rect.width), height: Math.max(win.minHeight, rect.height) });
   }
 
   #makeResizable(win) {
@@ -263,21 +344,23 @@ export class WindowManager extends EventTarget {
 }
 
 // Gemeinsame Zeiger-Logik für Verschieben und Größenänderung: fängt den Zeiger ein,
-// ruft onMove(dx, dy) und räumt am Ende auf.
-function startPointerDrag(win, handle, downEvent, onMove) {
+// ruft onMove(dx, dy, event) und am Ende onEnd(), dann räumt sie auf.
+function startPointerDrag(win, handle, downEvent, onMove, onEnd = null) {
   const root = win.element.root;
   const startX = downEvent.clientX;
   const startY = downEvent.clientY;
   handle.setPointerCapture(downEvent.pointerId);
   root.classList.add('is-interacting');
 
-  const move = (event) => onMove(event.clientX - startX, event.clientY - startY);
+  const move = (event) => onMove(event.clientX - startX, event.clientY - startY, event);
   const up = () => {
     root.classList.remove('is-interacting');
     handle.releasePointerCapture?.(downEvent.pointerId);
     handle.removeEventListener('pointermove', move);
     handle.removeEventListener('pointerup', up);
     handle.removeEventListener('pointercancel', up);
+    if (onEnd) onEnd();
+    win._notifyGeometryChange();
   };
   handle.addEventListener('pointermove', move);
   handle.addEventListener('pointerup', up);
@@ -289,18 +372,25 @@ class AppWindow {
   maximized = false;
   #manager;
   #onClose;
+  #onGeometryChange;
   #closed = false;
   // Gemerkte Geometrie, damit sie das Maximieren überlebt und bei Auflösungswechsel
   // bekannt ist (die CSS-Klasse is-maximized überschreibt sie nur sichtbar).
   #geometry = { left: 0, top: 0, width: 640, height: 420 };
 
-  constructor(manager, id, element, onClose, { minWidth, minHeight }) {
+  constructor(manager, id, element, onClose, { minWidth, minHeight, onGeometryChange }) {
     this.#manager = manager;
     this.id = id;
     this.element = element;
     this.#onClose = onClose;
+    this.#onGeometryChange = onGeometryChange;
     this.minWidth = minWidth;
     this.minHeight = minHeight;
+  }
+
+  /** @internal vom Fenster-System nach Verschieben/Größenänderung aufgerufen */
+  _notifyGeometryChange() {
+    if (!this.maximized && this.#onGeometryChange) this.#onGeometryChange(this.geometry);
   }
 
   get contentElement() {
